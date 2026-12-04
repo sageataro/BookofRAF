@@ -168,7 +168,7 @@ export function createSound() {
 
 /** Talks to lib/server.mjs. `?debug` opens the player's debug panel; `?debug=<spec>` forces every
  * spin to that feature (server needs DEBUG_FEATURES=1). spin(bet, { debug }) forces one spin. */
-import { createApi } from "/_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/api.js";export { createApi };
+import { createApi } from "./api.js";export { createApi };
 
 // ---------------------------------------------------------------- engine event helpers
 
