@@ -271,7 +271,7 @@ const game = await startPlayer({
               const glow2=g2.createRadialGradient(w/2,h*.46,2,w/2,h*.46,w*.49);glow2.addColorStop(0,`${color}55`);glow2.addColorStop(1,`${color}00`);g2.fillStyle=glow2;g2.fillRect(0,0,w,h);
               g2.drawImage(e85Art,13,4,106,110);
               if(label[id]){g2.font='bold 10px sans-serif';g2.fillStyle=color;g2.textAlign='center';g2.textBaseline='middle';g2.fillText(label[id],w/2,h*.86);}
-              tex[id]?.baseTexture?.update?.();
+              tex[id]?.baseTexture?.update?.(); tex[id]?.update?.(); tex[id]?.update?.();
             },{once:true});
           }
         }
@@ -608,9 +608,13 @@ setTimeout(() => { if (station === 1) setStation(1); }, 120);
 setStation(station);
 radio?.addEventListener('click', () => setStation(station ? 0 : 1));
 document.querySelector('#radio-power')?.addEventListener('click', (e) => {
+  e.stopPropagation();
   playing = !playing;
   e.currentTarget.setAttribute('aria-pressed', String(playing));
-  if (playing && game?.sound) game.sound.on = true;
+  if (game?.sound) game.sound.on = playing;
+  if (window.__stationMp3Controller) {
+    window.__stationMp3Controller.setEnabled(playing, typeof station !== 'undefined' ? station : 0);
+  }
 });
 autotoggle?.addEventListener('click', () => {
   auto = !auto;
@@ -815,6 +819,8 @@ if (!window.__stationMp3Controller) {
     player.preload = "auto";
     let currentSrc = "";
     let wantsPlay = false;
+    let userMuted = false;
+    let userMuted = false;
 
     function applyTrack(stationIdx, forceRestart = false) {
       const idx = stationIdx === 1 ? 1 : 0;
@@ -828,7 +834,8 @@ if (!window.__stationMp3Controller) {
         player.currentTime = 0;
       }
 
-      if (wantsPlay) {
+      if (wantsPlay && !userMuted) {
+        player.muted = false;
         const prom = player.play();
         if (prom && typeof prom.catch === "function") {
           prom.catch(() => {});
@@ -836,7 +843,25 @@ if (!window.__stationMp3Controller) {
       }
     }
 
+    function setEnabled(enabled, stationIdx) {
+      userMuted = !enabled;
+      if (!enabled) {
+        wantsPlay = false;
+        player.muted = true;
+        player.pause();
+        return;
+      }
+      wantsPlay = true;
+      player.muted = false;
+      const idx =
+        typeof stationIdx === "number"
+          ? (stationIdx === 1 ? 1 : 0)
+          : (typeof station !== "undefined" && station === 1 ? 1 : 0);
+      applyTrack(idx, false);
+    }
+
     function unlockAndPlay(stationIdx) {
+      if (userMuted) return;
       wantsPlay = true;
       const idx =
         typeof stationIdx === "number"
@@ -847,7 +872,9 @@ if (!window.__stationMp3Controller) {
 
     document.addEventListener(
       "pointerdown",
-      () => {
+      (ev) => {
+        if (ev.target?.closest?.("#radio-power")) return;
+        if (userMuted) return;
         if (!wantsPlay) {
           unlockAndPlay(typeof station !== "undefined" ? station : 0);
         } else if (player.paused && currentSrc) {
@@ -857,7 +884,7 @@ if (!window.__stationMp3Controller) {
       { passive: true }
     );
 
-    return { applyTrack, unlockAndPlay, player };
+    return { applyTrack, unlockAndPlay, setEnabled, player };
   })();
 }
 
