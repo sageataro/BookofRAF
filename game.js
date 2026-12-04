@@ -302,6 +302,45 @@ const game = await startPlayer({
         if(label[id]) {canvas.font='bold 10px sans-serif';canvas.fillStyle=color;canvas.fillText(label[id],w/2,h*.86);}
       },132,132);
     }
+    const makePlaceholderTex = (code, title, accent, glyph) => texture((c, w, h) => {
+      c.clearRect(0, 0, w, h);
+      const grad = c.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#18131f');
+      grad.addColorStop(1, '#0b0910');
+      c.fillStyle = grad;
+      c.fillRect(0, 0, w, h);
+
+      c.strokeStyle = accent;
+      c.lineWidth = 3;
+      c.strokeRect(8, 8, w - 16, h - 16);
+
+      c.fillStyle = `${accent}26`;
+      c.beginPath();
+      c.roundRect(20, 22, w - 40, h - 54, 10);
+      c.fill();
+
+      c.fillStyle = accent;
+      c.font = 'bold 34px sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(glyph, w / 2, h * 0.43);
+
+      c.fillStyle = '#ffffff';
+      c.font = 'bold 13px sans-serif';
+      c.fillText(code, w / 2, h * 0.70);
+
+      c.fillStyle = accent;
+      c.font = 'bold 9px sans-serif';
+      c.fillText(title, w / 2, h * 0.86);
+    }, 132, 132);
+
+    tex.CAT = makePlaceholderTex('CAT', 'CATALIZATOR', '#db9459', '⚙');
+    tex.E85 = makePlaceholderTex('E85', 'DAMELE E85', '#fc87b3', '✦');
+    tex.CAT?.baseTexture?.update?.();
+    tex.CAT?.update?.();
+    tex.E85?.baseTexture?.update?.();
+    tex.E85?.update?.();
+
     tex.RAF_WIN=art.images.RAF??tex.RAF;
     tex.CAT_LOSS=tex.CAT;
     tex.DETOUR=tex.E85;
