@@ -6,23 +6,24 @@ export const createApi = function createApi({ base = new URL(document.currentScr
   let offlineMode = false;
   let offlineBalance = 10000;
 
+  const symbolIds = ["RAF", "RAF_WIN", "UFO", "SMEN", "NICU", "possession", "possessionCrystal", "DETOUR", "CAT_LOSS", "BLANK"];
   const fallbackConfig = {
     name: "BOOK OF RAF",
     bets: [20, 40, 60, 100, 200, 500, 1000, 2000, 5000, 10000],
-    modes: [{ id: "base", cols: 5, rows: 3 }],
+    modes: [
+      {
+        id: "base",
+        cols: 5,
+        rows: 3,
+        symbols: symbolIds,
+        presentationReels: { anchor: 0, reels: [] }
+      }
+    ],
     featureBuys: [],
-    symbols: [
-      { id: "RAF", role: "wild" },
-      { id: "RAF_WIN", role: "wild" },
-      { id: "UFO", role: "scatter" },
-      { id: "SMEN", role: "high" },
-      { id: "NICU", role: "high" },
-      { id: "possession", role: "high" },
-      { id: "possessionCrystal", role: "high" },
-      { id: "DETOUR", role: "mid" },
-      { id: "CAT_LOSS", role: "mid" },
-      { id: "BLANK", role: "low" }
-    ]
+    symbols: symbolIds.map((symId) => ({
+      id: symId,
+      role: symId === "RAF" || symId === "RAF_WIN" ? "wild" : symId === "UFO" ? "scatter" : symId === "BLANK" ? "blank" : "high"
+    }))
   };
 
   const makeOfflineSpin = (bet = 100) => {
