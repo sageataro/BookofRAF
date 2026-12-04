@@ -261,14 +261,27 @@ const game = await startPlayer({
         const glow=canvas.createRadialGradient(w/2,h*.46,2,w/2,h*.46,w*.49);glow.addColorStop(0,`${color}55`);glow.addColorStop(1,`${color}00`);canvas.fillStyle=glow;canvas.fillRect(0,0,w,h);
         canvas.textAlign='center';canvas.textBaseline='middle';canvas.lineJoin='round';canvas.font=icons[id]?'bold 62px serif':'900 83px Georgia';
         if(id==='POLICE' && policeArt.naturalWidth) {const image=policeArt;const scale=Math.min(120/image.width,112/image.height);canvas.drawImage(image,(w-image.width*scale)/2,(h-image.height*scale)/2,image.width*scale,image.height*scale);return;}
-        if(id==='E85' && e85Art.naturalWidth) {canvas.drawImage(e85Art,13,4,106,110);}
+        if(id==='E85') {
+          if(e85Art.naturalWidth) {canvas.drawImage(e85Art,13,4,106,110);}
+          else {
+            canvas.lineWidth=5;canvas.strokeStyle='#060d16';canvas.strokeText(icons[id]??id,w/2,h*.46);canvas.fillStyle=color;canvas.fillText(icons[id]??id,w/2,h*.46);
+            e85Art.addEventListener('load',()=>{
+              const g2=canvas.getContext('2d');
+              g2.clearRect(0,0,w,h);
+              const glow2=g2.createRadialGradient(w/2,h*.46,2,w/2,h*.46,w*.49);glow2.addColorStop(0,`${color}55`);glow2.addColorStop(1,`${color}00`);g2.fillStyle=glow2;g2.fillRect(0,0,w,h);
+              g2.drawImage(e85Art,13,4,106,110);
+              if(label[id]){g2.font='bold 10px sans-serif';g2.fillStyle=color;g2.textAlign='center';g2.textBaseline='middle';g2.fillText(label[id],w/2,h*.86);}
+              tex[id]?.baseTexture?.update?.();
+            },{once:true});
+          }
+        }
         else if(!drawObject(canvas,id)) { canvas.lineWidth=5;canvas.strokeStyle='#060d16';canvas.strokeText(icons[id]??id,w/2,h*.46);canvas.fillStyle=color;canvas.fillText(icons[id]??id,w/2,h*.46); }
         if(label[id]) {canvas.font='bold 10px sans-serif';canvas.fillStyle=color;canvas.fillText(label[id],w/2,h*.86);}
       },132,132);
     }
     tex.RAF_WIN=art.images.RAF??tex.RAF;
     tex.CAT_LOSS=tex.CAT;
-    tex.DETOUR=art.images.E85??tex.E85;
+    tex.DETOUR=tex.E85;
     tex.SMEN=art.images.WITCH??tex.WITCH;
   },
   describe:`<h2>REGULILE SATULUI</h2><p>Cele 20 de linii fixe plătesc de la stânga la dreapta. Damele de pe E85 plătesc oriunde. Bora RAF este joker și se extinde pe rolele 2–4, fără a acoperi simbolurile speciale.</p><p><b>Catalizator:</b> împreună cu Bora ori Dacia aduce un bonus de 0,65× miza sau taie 25% din câștigul rotirii. Ocolul pe E85 dă bacșiș sau înjumătățește câștigul. În Ispita Borei, încasezi sau riști: 50% pentru 5× și 50% pentru nimic.</p><p><b>Întâlniri de gradul trei:</b> 3+ OZN-uri dau 10 rotiri fără simboluri mici. <b>Energie ciudată:</b> 3+ pietre declanșează 3 rerotiri, resetate la fiecare piatră nouă. <b>Noaptea Minții:</b> Bora + Catalizator + cristale dau 5 rotiri la 2×.</p><p><b>Șmen:</b> după un câștig cu Vrăjitoarea lângă Bora, Nicu se întâlnește cu un necunoscut la 02:30. Încasează sau acceptă: 50% șanse să dublezi câștigul, 50% să pierzi 25% din el. Șmenul are prioritate față de Ispita Borei. Uneori, după o pierdere, Bora posedată forțează un câștig cu cristale sau „roșii”. FM Specii favorizează OZN-urile și cristalele.</p>`,
