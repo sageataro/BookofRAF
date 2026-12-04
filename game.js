@@ -9,7 +9,7 @@ const names = {
 };
 const label = {RAF:'RAF · JOKER',UFO:'OZN',ROCK:'PIATRĂ DIN SIRET',CRYSTAL:'3-CMC',CAT:'CATALIZATOR',E85:'E85',WITCH:'VRĂJITOAREA',TOMATO:'„ROȘII”',POLICE:'POLIȚIA'};
 const icons = {NICU:'✦',RAF:'▰',UFO:'⏣',ROCK:'☄',CRYSTAL:'◆',CAT:'▰',E85:'♟',WITCH:'☾',LUTON:'✈',TOMATO:'❧',POLICE:'▰',BOTTLE:'▮'};
-const palette={NICU:'#bde353',RAF:'#ff626a',UFO:'#85f293',ROCK:'#a7f958',CRYSTAL:'#a9dcff',CAT:'#db9459',E85:'#fc87b3',WITCH:'#9cd773',LUTON:'#efbd60',TOMATO:'#83bc53',POLICE:'#72b7f6',BOTTLE:'#d6ae81',A:'#d9b370',K:'#8cbcdf',Q:'#d18fc2',J:'#8cbb91'};
+const palette={NICU:'#bde353',RAF:'#ff626a',UFO:'#85f293',ROCK:'#a7f958',CRYSTAL:'#a9dcff',CAT:'#db9459',E85:'#fc87b3',WITCH:'#9cd773',LUTON:'#efbd60',TOMATO:'#83bc53',POLICE:'#72b7f6',BOTTLE:'#d6ae81',DRUNK:'#d6ae81',A:'#d9b370',K:'#8cbcdf',Q:'#d18fc2',J:'#8cbb91'};
 const rumors = [
   "Vizibilitate redusă din cauza norilor de fum diesel 1.9 TDI.",
   "Mercur e retrograd, luna e mov-neon, iar cristalele 3-CMC promit o seară cu decizii complet greșite, dar memorabile.",
@@ -159,7 +159,7 @@ function drawObject(canvas,id) {
     }
     return true;
   }
-  if(id==='BOTTLE'||id==='CAT') {
+  if(id==='BOTTLE'||id==='DRUNK'||id==='CAT') {
     canvas.save();canvas.translate(id==='CAT'?66:69,id==='CAT'?60:67);canvas.rotate(id==='CAT'?-.48:.18);
     const metal=canvas.createLinearGradient(0,-27,0,26);
     if(id==='CAT') {
@@ -254,7 +254,7 @@ const game = await startPlayer({
       canvas.fillStyle=fill;canvas.fillRect(0,0,w,h);canvas.strokeStyle='#65755e88';canvas.strokeRect(1,1,w-2,h-2);
       canvas.strokeStyle='#060b10';canvas.strokeRect(5,5,w-10,h-10);
     },132,132);
-    for(const id of ['NICU','POLICE','CRYSTAL','BOTTLE','CAT','E85','LUTON','TITLE']) delete art.images[id];
+    for(const id of ['NICU','POLICE','CRYSTAL','BOTTLE','DRUNK','CAT','E85','LUTON','TITLE']) delete art.images[id];
     for (const [id,color] of Object.entries(palette)) {
       if (art.images[id]) continue;
       tex[id]=texture((canvas,w,h)=>{
