@@ -3,13 +3,76 @@ export const createApi = function createApi({ base = new URL(document.currentScr
   const debug = params.get("debug") || void 0;
   let id = null;
   let accessToken;
+  let offlineMode = false;
+  let offlineBalance = 10000;
+
+  const fallbackConfig = {
+    name: "BOOK OF RAF",
+    bets: [20, 40, 60, 100, 200, 500, 1000, 2000, 5000, 10000],
+    modes: [{ id: "base", cols: 5, rows: 3 }],
+    featureBuys: [],
+    symbols: [
+      { id: "RAF", role: "wild" },
+      { id: "RAF_WIN", role: "wild" },
+      { id: "UFO", role: "scatter" },
+      { id: "SMEN", role: "high" },
+      { id: "NICU", role: "high" },
+      { id: "possession", role: "high" },
+      { id: "possessionCrystal", role: "high" },
+      { id: "DETOUR", role: "mid" },
+      { id: "CAT_LOSS", role: "mid" },
+      { id: "BLANK", role: "low" }
+    ]
+  };
+
+  const makeOfflineSpin = (bet = 100) => {
+    const stake = Math.max(1, Number(bet) || 100);
+    const cols = 5, rows = 3;
+    const pool = ["RAF", "UFO", "SMEN", "NICU", "possession", "DETOUR", "CAT_LOSS", "BLANK"];
+    const pick = () => pool[Math.floor(Math.random() * pool.length)];
+    const cells = Array.from({ length: cols }, () =>
+      Array.from({ length: rows }, () => ({ symbol: pick(), value: 0, multiplier: 1, locked: false }))
+    );
+    const winMult = Math.random() < 0.35 ? [0.5, 1, 1.5, 2, 5][Math.floor(Math.random() * 5)] : 0;
+    const payAmount = winMult;
+    const totalWin = Math.round(payAmount * stake);
+    offlineBalance = Math.max(0, offlineBalance - stake + totalWin);
+    const events = [
+      { type: "spin-start", modeId: "base", bet: stake },
+      { type: "board-resolve", modeId: "base", board: { cols, rows, cells } }
+    ];
+    if (payAmount > 0) {
+      events.push({ type: "win", cells: [[0, 1], [1, 1], [2, 1]], payAmount });
+    }
+    events.push({ type: "spin-settle", modeId: "base", totalWin: payAmount });
+    return { balance: offlineBalance, events };
+  };
+
   const post = async (operation2, body = {}) => {
-    const response = await transport(`${base}/api/${operation2}`, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "content-type": "application/json", ...accessToken ? { authorization: `Bearer ${accessToken}` } : {} },
-      body: JSON.stringify(body)
-    });
+    if (offlineMode) {
+      if (operation2 === "session") {
+        return { id: "static-session", balance: offlineBalance, config: fallbackConfig };
+      }
+      if (operation2 === "spin") {
+        return makeOfflineSpin(body.bet);
+      }
+      return { balance: offlineBalance, events: [] };
+    }
+    let response;
+    try {
+      response = await transport(`${base}/api/${operation2}`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json", ...accessToken ? { authorization: `Bearer ${accessToken}` } : {} },
+        body: JSON.stringify(body)
+      });
+    } catch {
+      if (operation2 === "session") {
+        offlineMode = true;
+        return { id: "static-session", balance: offlineBalance, config: fallbackConfig };
+      }
+      return makeOfflineSpin(body.bet);
+    }
     const text = await response.text();
     let data2;
     try {
@@ -17,7 +80,16 @@ export const createApi = function createApi({ base = new URL(document.currentScr
     } catch {
       if (response.ok) throw new Error("Invalid player API response");
     }
-    if (!response.ok) throw Object.assign(new Error(typeof data2?.error === "string" ? data2.error : text || response.statusText), { status: response.status });
+    if (!response.ok) {
+      if (response.status === 404 || response.status === 405 || response.status >= 500) {
+        if (operation2 === "session") {
+          offlineMode = true;
+          return { id: "static-session", balance: offlineBalance, config: fallbackConfig };
+        }
+        return makeOfflineSpin(body.bet);
+      }
+      throw Object.assign(new Error(typeof data2?.error === "string" ? data2.error : text || response.statusText), { status: response.status });
+    }
     return data2;
   };
   return {
