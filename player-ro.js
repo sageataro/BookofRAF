@@ -341,10 +341,10 @@ export async function startPlayer(options = {}) {
         // spin-scoped accumulators reset to their seed after each dealt spin without an event
         for (const m of cfg.modes) for (const a of m.accumulators) if (a.scope === "spin") meters.values[`accumulator:${a.id}`] = Number(a.seed);
         refreshHud();
-        const win = Number(e.totalWin);
+        const win = Number.isFinite(Number(e.totalWin)) ? Number(e.totalWin) : 0;
         if (callMode in featureWins) featureWins[callMode] += win;
         // running display only; truncates like the server's creditsFor, and the round's exact total replaces it
-        if (win > 0) { shownWin += Math.floor(win * bar.bet + 1e-9); bar.setWin(shownWin, 500); }
+        if (win > 0) { const betNum = Number.isFinite(Number(bar.bet)) ? Number(bar.bet) : 0; const curWin = Number.isFinite(shownWin) ? shownWin : 0; shownWin = curWin + Math.floor(win * betNum + 1e-9); bar.setWin(shownWin, 500); }
         return;
       }
       default: return; // win-deferred, mode-completed, position-tags-changed, choice-* are informational
@@ -426,7 +426,7 @@ export async function startPlayer(options = {}) {
     const cost = buy ? Math.floor(buy.cost * bar.bet) : bar.bet;
     if (balance < cost) { banner([["SOLD INSUFICIENT", 36]], { hold: 700 }); return; }
     busy = true; bar.setBusy(true);
-    const previousBalance = balance, previousWin = shownWin;
+    const previousBalance = Number.isFinite(Number(balance)) ? Number(balance) : 0, previousWin = Number.isFinite(Number(shownWin)) ? Number(shownWin) : 0;
     balance -= cost; bar.setBalance(balance);
     shownWin = 0; bar.setWin(0);
     if (!buy) { sound.spin(); grid.start(2.4); }
@@ -453,8 +453,8 @@ export async function startPlayer(options = {}) {
     activeMode = base.id; refreshHud();
     if (result.totalWin >= bar.bet * 20) { sound.fanfare(); await banner([[result.totalWin >= bar.bet * 60 ? "MEGA CÂȘTIG" : "CÂȘTIG MARE", 70], [money(result.totalWin), 46]], { hold: 1300 }); }
     await hooks.afterRound?.(result, ctx);
-    bar.setWin(result.totalWin);
-    balance = result.balance; bar.setBalance(balance);
+    bar.setWin(Number.isFinite(Number(result?.totalWin)) ? Number(result.totalWin) : 0);
+    balance = Number.isFinite(Number(result?.balance)) ? Number(result.balance) : balance; bar.setBalance(balance);
     busy = false; bar.setBusy(false);
   }
 
