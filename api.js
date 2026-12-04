@@ -129,15 +129,46 @@ function buildStaticSpinResult(bet, opts = {}) {
   else if (roll < 0.36) winMult = 1.5;
   else if (roll < 0.43) winMult = 4.0;
 
-  let roundWin = Math.round(winMult * safeBet);
-  const rounds = [{ mode: "base", events: [] }];
+  const pool = ["WITCH", "LUTON", "TOMATO", "UFO", "ROCK", "CAT", "E85", "RAF", "NICU", "POLICE", "CRYSTAL", "BOTTLE", "A", "K", "Q", "J"];
+  const cells = Array.from({ length: 5 }, () =>
+    Array.from({ length: 3 }, () => ({ symbol: pool[Math.floor(Math.random() * pool.length)], locked: false }))
+  );
+  const flatSyms = cells.flatMap((col) => col.map((c) => c.symbol));
+  const ufoCount = flatSyms.filter((sym) => sym === "UFO").length;
+  const rockCount = flatSyms.filter((sym) => sym === "ROCK").length;
+  const hasCombo = flatSyms.includes("RAF") && flatSyms.includes("CAT") && flatSyms.includes("CRYSTAL");
 
-  const hasBonus = Boolean(buySpec) || Math.random() < 0.32;
+  let triggeredMode = null;
+  if (ufoCount >= 3) triggeredMode = "close";
+  else if (rockCount >= 3) triggeredMode = "hold";
+  else if (hasCombo) triggeredMode = "blackout";
+
+  const baseEvents = [
+    {
+      type: "board-resolve",
+      iteration: 0,
+      stops: Array.from({ length: 5 }, () => Math.floor(Math.random() * 20)),
+      board: { width: 5, height: 3, cells },
+    },
+  ];
+  if (hasCombo) {
+    baseEvents.push({ type: "symbol-mutate", symbols: ["BLAT_RUN"] });
+    baseEvents.push({ type: "prize-resolved", prizeId: "blat-run", amount: 0.65 });
+    winMult += 0.65;
+  }
+
+  let roundWin = Math.round(winMult * safeBet);
+  const rounds = [{ mode: "base", events: baseEvents }];
+
+  const hasBonus = Boolean(buySpec) || Boolean(triggeredMode) || Math.random() < 0.15;
   let pendingChoice = false;
 
   if (hasBonus) {
-    const modeId = STATIC_BONUS_MODES[Math.floor(Math.random() * STATIC_BONUS_MODES.length)];
-    const bonusMult = 2 + Math.floor(Math.random() * 5);
+    const modeId =
+      buySpec?.mode ||
+      triggeredMode ||
+      STATIC_BONUS_MODES[Math.floor(Math.random() * STATIC_BONUS_MODES.length)];
+    const bonusMult = buySpec?.winMult ?? (2 + Math.floor(Math.random() * 5));
     const bonusWin = Math.round(bonusMult * safeBet);
     roundWin += bonusWin;
 

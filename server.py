@@ -168,7 +168,14 @@ def build_spin_result(bet, buy_id=None):
 
     rounds.append({"mode": "base", "events": base_events})
 
-    # Declanșare mod bonus la feature buy sau ~15% șansă naturală
+    # Numără simbolurile speciale de pe tablă pentru declanșarea modurilor din reguli
+    flat_syms = [cell["symbol"] for col in base_cells for cell in col]
+    ufo_count = flat_syms.count("UFO")
+    rock_count = flat_syms.count("ROCK")
+    has_raf = "RAF" in flat_syms
+    has_cat = "CAT" in flat_syms
+    has_crystal = "CRYSTAL" in flat_syms
+
     bonus_mode = None
     if buy_id == "bonus-close":
         bonus_mode = "close"
@@ -176,7 +183,13 @@ def build_spin_result(bet, buy_id=None):
         bonus_mode = "hold"
     elif buy_id == "bonus-blackout":
         bonus_mode = "blackout"
-    elif random.random() < 0.30:
+    elif ufo_count >= 3:
+        bonus_mode = "close"
+    elif rock_count >= 3:
+        bonus_mode = "hold"
+    elif has_raf and has_cat and has_crystal:
+        bonus_mode = "blackout"
+    elif random.random() < 0.15:
         bonus_mode = random.choice(BONUS_MODES)
 
     if bonus_mode:
