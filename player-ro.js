@@ -531,15 +531,18 @@ export async function startPlayer(options = {}) {
       Q: [{ table: { 3: 0.16, 4: 0.5, 5: 1.6 } }],
       J: [{ table: { 3: 0.14, 4: 0.45, 5: 1.4 } }],
       BOTTLE: [{ table: { 3: 0.12, 4: 0.4, 5: 1.2 } }],
+      DRUNK: [{ table: { 3: 0.12, 4: 0.4, 5: 1.2 } }],
       E85: [{ table: { 3: 0.4, 4: 1.5, 5: 5 }, anywhere: true }],
+      UFO: [{ table: { 3: 1, 4: 3, 5: 10 }, anywhere: true }],
     };
     const rows = await Promise.all(
       cfg.symbols
         .filter((s) => !["BLANK", "RAF_WIN", "CAT_LOSS", "DETOUR", "SMEN"].includes(s.id) && (options.paytableFilter?.(s) ?? true))
         .map(async (s) => {
-          const payList = (s.pays && s.pays.length) ? s.pays : (fallbackPays[s.id] ?? []);
+          const payList = (Array.isArray(s.pays) && s.pays.length) ? s.pays : (fallbackPays[s.id] ?? []);
           const pays = payList
-            .map((p) => Object.entries(p.table).sort((a, b) => Number(b[0]) - Number(a[0])).map(([n, v]) => `${n}× ${fmt(v)}`).join(" · ") + (p.anywhere ? " (oriunde)" : ""))
+            .map((p) => Object.entries(p.table ?? {}).sort((a, b) => Number(b[0]) - Number(a[0])).map(([n, v]) => `${n}× ${fmt(v)}`).join(" · ") + (p.anywhere ? " (oriunde)" : ""))
+            .filter(Boolean)
             .join("<br>");
           const role = symbolRole(s);
           let note = "";
@@ -547,6 +550,10 @@ export async function startPlayer(options = {}) {
             note = `Valori: ${[0.2, 0.4, 0.85, 1.65, 4.4].map(fmt).join(" · ")}`;
           } else if (s.id === "RAF") {
             note = "Joker · se extinde pe coloanele 2–4 și declanșează funcții";
+          } else if (s.id === "UFO") {
+            note = "Scatter · 3+ declanșează 10 rotiri fără simboluri mici";
+          } else if (s.id === "BOTTLE" || s.id === "DRUNK") {
+            note = "Simbol mic pe linii";
           } else if (role === "wild") {
             note = "Joker — înlocuiește";
           } else if (role === "scatter") {
@@ -554,15 +561,16 @@ export async function startPlayer(options = {}) {
           } else if (role === "value") {
             note = "Are valoare proprie";
           }
-          const detail = pays ? (note ? `${pays}<br><small>${note}</small>` : pays) : note;
+          const detail = pays ? (note ? `${pays}<br><small>${note}</small>` : pays) : (note || "Simbol special");
           return `<div class="sym"><img src="${tex[s.id] ? await kit.imageOf(tex[s.id]).catch(() => "") : ""}" alt="${s.id}"><div><b>${s.label || nameOf(s.id)}</b></div><div>${detail}</div></div>`;
         })
     );
+    const linesLabel = base.evaluator === "lines" || !base.evaluator ? `${base.paylines ?? 20} linii` : base.evaluator;
     const extra = typeof options.describe === "function" ? options.describe(cfg, bar.bet) : options.describe ?? "";
     pt.querySelector(".inner").innerHTML = `
       <button class="close">ÎNCHIDE</button>
       <h1>${title}</h1>
-      <p style="text-align:center">${base.cols}×${base.rows} · ${base.evaluator === 'lines' ? '20 de linii' : base.evaluator} · valori pentru miza de ${money(bar.bet)}</p>
+      <p style="text-align:center">${base.cols}×${base.rows} · ${linesLabel} · valori pentru miza de ${money(bar.bet)}</p>
       <h2>TABEL DE PLĂȚI</h2><div class="grid">${rows.join("")}</div>
       ${extra}
       ${cfg.featureBuys.length ? `<h2>MODURI DE JOC</h2><p>${cfg.featureBuys.map((b) => `${nameOf(b.id)}: ${b.cost}× miza`).join("<br>")}</p>` : ""}
