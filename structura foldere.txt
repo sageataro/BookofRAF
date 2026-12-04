@@ -1,0 +1,30 @@
+Slot Game Kit/
+├── package.json
+├── package-lock.json
+├── lib/                         # serverul comun al kitului
+├── client/                      # modulele de browser ale kitului
+├── vendor/                      # PixiJS și resursele comune
+├── schemas/
+├── engine/
+│   ├── engine.mjs
+│   └── schema/
+└── games/
+    └── game/
+        ├── build-def.mjs
+        ├── game.json
+        ├── server.mjs           # versiunea cu export const server
+        ├── stage.json
+        ├── demo-specs/
+        ├── public/
+        │   ├── index.html
+        │   ├── cabinet.css
+        │   ├── game.js
+        │   ├── player-ro.js
+        │   ├── ui-ro.js
+        │   ├── money-ro.js
+        │   └── art/             # păstrează structura și căile originale
+        └── desktop/
+            ├── package.json
+            ├── main.cjs
+            ├── build-windows.cjs
+            └── dist/            # se creează la build; aici apare .exe-ul

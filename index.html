@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>BOOK OF RAF</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="cabinet.css">
+<style>
+  @font-face { font-family: "Space Grotesk"; src: url("/kit/fonts/space-grotesk.woff2") format("woff2"); font-style: normal; font-weight: 300 700; font-display: swap; }
+  :root { --accent: #c11e9f; --accent-dim: #59356f; --ink: #09040f; --panel: #171026; --text: #f8edf8; --ui-font: "Space Grotesk", ui-sans-serif, sans-serif; }
+  html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: var(--ui-font); color: var(--accent); }
+  button { font-family: var(--ui-font); }
+  #stage { position: relative; }
+  #stage canvas { display: block; }
+  #stage canvas:focus:not(:focus-visible), #stage canvas[data-pointer-focus]:focus { outline: none; }
+  #stage canvas:not([data-pointer-focus]):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; background: var(--ink); font-size: 28px; letter-spacing: 4px; z-index: 5; }
+  #loading small { font-size: 14px; letter-spacing: 2px; color: var(--accent-dim); }
+  #paytable { position: absolute; inset: 0; display: none; background: rgba(8, 9, 20, 0.94); z-index: 4; overflow: auto; }
+  #paytable.open { display: block; }
+  #paytable .inner { max-width: 920px; margin: 0 auto; padding: 28px 24px 40px; }
+  #paytable h1 { font-weight: 700; text-align: center; letter-spacing: 2px; margin: 0 0 4px; font-size: 30px; }
+  #paytable h2 { font-weight: 700; letter-spacing: 1px; font-size: 18px; border-bottom: 1px solid var(--accent-dim); padding-bottom: 8px; margin-top: 26px; }
+  #paytable p { color: var(--text); line-height: 1.5; font-size: 15px; margin: 8px 0; }
+  #paytable .muted { color: var(--accent-dim); }
+  #paytable .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  #paytable .sym { background: var(--panel); border: 1px solid rgba(184, 146, 208, 0.28); border-radius: 8px; padding: 8px; text-align: center; font-size: 13px; color: var(--text); }
+  #paytable .sym img { width: 96px; height: 96px; object-fit: contain; }
+  #paytable .close { position: sticky; top: 0; float: right; background: var(--accent); color: white; border: 1px solid var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .6px; padding: 9px 14px; cursor: pointer; border-radius: 10px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="news"><strong>ȘTIRI DIN SAT</strong><div><span id="rumor"></span></div><time>02:00</time></div>
+  <header class="mast"><h1 id="title-type">BOOK OF <em>RAF</em></h1></header>
+  <aside class="mascot"><div class="medal"><img id="mascot-art" alt="Nicu cu ambele degete mari ridicate" hidden><span class="mascot-fallback">✦</span></div><strong>NICU</strong><span id="reaction">De gardă la miezul nopții</span></aside>
+  <aside class="radio"><small>CASETOFONUL BOREI</small><button id="station" type="button">FM Paraziții</button><div class="frequency">▂ ▅ ▃ ▇ ▅ ▂ ▃ ▆ ▄ ▂</div><button id="radio-power" type="button" aria-pressed="false" aria-label="Pornește sau oprește radioul">Sunet radio</button><button id="auto" type="button" aria-pressed="false">Rotire automată</button></aside>
+  <div class="mode" id="feature-count">Tură de noapte · 20 de linii</div>
+  <div class="lamp-flicker" aria-hidden="true"></div>
+  <div class="distant-ufo" aria-hidden="true"></div>
+  <div id="road-fx" hidden aria-hidden="true"><img id="road-bora" alt="" hidden><span>RAF</span></div>
+  <section id="meetup" role="dialog" aria-modal="true" aria-labelledby="meetup-title" hidden>
+    <div class="meetup-scene" aria-hidden="true"><img src="art/local/nicu.png" alt=""><div class="meetup-stranger"></div></div>
+    <div class="meetup-card"><small>NĂNEȘTI · 02:30</small><h2 id="meetup-title">Întâlnirea de la 02:30</h2><p id="meetup-message" aria-live="polite"></p><div id="meetup-actions"></div></div>
+  </section>
+  <div id="dashboard-alert" hidden><b>ISPITA BOREI</b><span>Bora albastră cu numărul RAF a încuiat portierele. Spiritul ei vrea să zboare la ora 03:00.</span><small>Încasează sau încearcă: 50% șanse la 5×, altfel nimic.</small></div>
+  <div id="paytable"><div class="inner"></div></div>
+</div>
+<div id="loading">SE ÎNCARCĂ<small>se conectează la motorul de joc…</small></div>
+<script src="vendor/pixi.min.js"></script>
+<script type="module">
+  import('./game.js').catch(error => {
+    console.error('Game startup failed:', error);
+    document.querySelector('#loading small').textContent = 'Jocul nu a pornit. Reîncarcă pagina.';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+import http.server
+import json
+import os
+import random
+import socketserver
+
+PORT = 8000
+ROOT = os.path.dirname(os.path.abspath(__file__))
+
+TINY_PNG = (
+    b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+    b"\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\rIDATx\x9cc`\x00"
+    b"\x00\x00\x02\x00\x01\xe2!\xbc3\x00\x00\x00\x00IEND\xaeB`\x82"
+)
+
+SYMBOLS = [
+    {"id": "RAF", "label": "Bora RAF · Joker", "role": "special", "wild": True, "scatter": True},
+    {"id": "NICU", "label": "Spray paralizant", "role": "high"},
+    {"id": "POLICE", "label": "Dacia Poliției", "role": "high"},
+    {"id": "CRYSTAL", "label": "Cristale 3-CMC", "role": "mid"},
+    {"id": "BOTTLE", "label": "Tărie de doi lei", "role": "mid"},
+    {"id": "CAT", "label": "Catalizator", "role": "mid"},
+    {"id": "E85", "label": "Damele de pe E85", "role": "mid"},
+    {"id": "A", "label": "A", "role": "low"},
+    {"id": "K", "label": "K", "role": "low"},
+    {"id": "Q", "label": "Q", "role": "low"},
+    {"id": "J", "label": "J", "role": "low"},
+]
+
+SYMBOL_IDS = [s["id"] for s in SYMBOLS]
+PAY_MULT = {
+    "RAF": 15,
+    "NICU": 10,
+    "POLICE": 8,
+    "CRYSTAL": 5,
+    "BOTTLE": 4,
+    "CAT": 4,
+    "E85": 5,
+    "A": 2,
+    "K": 2,
+    "Q": 1.5,
+    "J": 1.5,
+}
+
+BONUS_MODES = ["close", "hold", "blackout", "possession", "speciiFM"]
+
+SESSION_STATE = {
+    "balance": 10000,
+    "currency": "RON",
+}
+
+
+def build_session_payload():
+    return {
+        "ok": True,
+        "id": "local-session-1",
+        "sessionId": "local-session-1",
+        "accessToken": "local-dev-token",
+        "balance": SESSION_STATE["balance"],
+        "currency": SESSION_STATE["currency"],
+        "config": {
+            "name": "Book of RAF",
+            "symbols": SYMBOLS,
+            "modes": [
+                {"id": "base", "name": "Tură de noapte", "cols": 5, "rows": 3, "paylines": 20, "symbols": SYMBOL_IDS},
+                {"id": "speciiFM", "name": "Tură de noapte", "cols": 5, "rows": 3, "paylines": 20, "symbols": SYMBOL_IDS},
+                {"id": "close", "name": "Întâlniri de gradul trei", "cols": 5, "rows": 3, "paylines": 20, "symbols": SYMBOL_IDS},
+                {"id": "hold", "name": "Energie ciudată", "cols": 5, "rows": 3, "paylines": 20, "symbols": SYMBOL_IDS},
+                {"id": "blackout", "name": "Noaptea Minții", "cols": 5, "rows": 3, "paylines": 20, "symbols": SYMBOL_IDS},
+                {"id": "possession", "name": "Nu eu, mașina!", "cols": 5, "rows": 3, "paylines": 20, "symbols": SYMBOL_IDS},
+            ],
+            "featureBuys": [],
+            "bets": [1, 2, 5, 10, 20, 50, 100],
+            "defaultBet": 10,
+        },
+    }
+
+
+def evaluate_board(cells):
+    # cells[col][row] -> 5 coloane x 3 rânduri
+    cols = len(cells)
+    rows = len(cells[0]) if cols else 0
+    wins = []
+    total_mult = 0.0
+
+    for r in range(rows):
+        first = cells[0][r]["symbol"]
+        run_len = 1
+        for c in range(1, cols):
+            sym = cells[c][r]["symbol"]
+            if sym == first or sym == "RAF" or first == "RAF":
+                run_len += 1
+            else:
+                break
+        if run_len >= 3:
+            base_sym = first if first != "RAF" else cells[1][r]["symbol"]
+            mult = PAY_MULT.get(base_sym, 1) * (run_len - 2)
+            line_cells = [[c, r] for c in range(run_len)]
+            wins.append({"type": "win", "cells": line_cells, "payAmount": mult})
+            total_mult += mult
+
+    return wins, total_mult
+
+
+def make_board(cols=5, rows=3, force_win=False):
+    cells = [
+        [{"symbol": random.choice(SYMBOL_IDS), "locked": False} for _ in range(rows)]
+        for _ in range(cols)
+    ]
+    if force_win:
+        row = random.randrange(rows)
+        sym = random.choice(["RAF", "NICU", "POLICE", "CRYSTAL", "BOTTLE", "E85", "A", "K"])
+        match_cols = random.choice([3, 4, 5])
+        for c in range(match_cols):
+            cells[c][row]["symbol"] = sym
+    return cells
+
+
+def build_spin_result(bet, buy_id=None):
+    bet = max(1, int(bet or 10))
+    cost = bet
+    if buy_id == "bonus-close":
+        cost = bet * 25
+    elif buy_id == "bonus-hold":
+        cost = bet * 30
+    elif buy_id == "bonus-blackout":
+        cost = bet * 40
+
+    SESSION_STATE["balance"] = max(0, SESSION_STATE["balance"] - cost)
+
+    rounds = []
+    total_win_money = 0
+
+    # Runda de bază cu câștig pe ~45% din spin-uri
+    base_cells = make_board(5, 3, force_win=(random.random() < 0.45))
+    base_wins, base_mult = evaluate_board(base_cells)
+    base_win_money = int(round(base_mult * bet))
+    total_win_money += base_win_money
+
+    base_events = [
+        {
+            "type": "board-resolve",
+            "iteration": 0,
+            "stops": [random.randint(0, 19) for _ in range(5)],
+            "board": {"width": 5, "height": 3, "cells": base_cells},
+        }
+    ] + base_wins
+
+    rounds.append({"mode": "base", "events": base_events})
+
+    # Declanșare mod bonus la feature buy sau ~15% șansă naturală
+    bonus_mode = None
+    if buy_id == "bonus-close":
+        bonus_mode = "close"
+    elif buy_id == "bonus-hold":
+        bonus_mode = "hold"
+    elif buy_id == "bonus-blackout":
+        bonus_mode = "blackout"
+    elif random.random() < 0.15:
+        bonus_mode = random.choice(BONUS_MODES)
+
+    if bonus_mode:
+        bonus_cells = make_board(5, 3, force_win=True)
+        bonus_wins, bonus_mult = evaluate_board(bonus_cells)
+        bonus_win_money = int(round(max(bonus_mult, 3) * bet))
+        total_win_money += bonus_win_money
+
+        rounds.append({
+            "mode": bonus_mode,
+            "events": [
+                {"type": "mode-enter", "modeId": bonus_mode, "spins": 3},
+                {
+                    "type": "board-resolve",
+                    "iteration": 0,
+                    "stops": [random.randint(0, 19) for _ in range(5)],
+                    "board": {"width": 5, "height": 3, "cells": bonus_cells},
+                },
+                *bonus_wins,
+                {"type": "mode-exit", "modeId": bonus_mode, "totalWin": bonus_win_money / max(1, bet)},
+            ],
+        })
+
+    SESSION_STATE["balance"] += total_win_money
+
+    return {
+        "ok": True,
+        "balance": SESSION_STATE["balance"],
+        "totalWin": total_win_money,
+        "pendingChoice": False,
+        "rounds": rounds,
+    }
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=ROOT, **kwargs)
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store, must-revalidate")
+        super().end_headers()
+
+    def guess_type(self, path):
+        if path.endswith(".js") or path.endswith(".mjs"):
+            return "application/javascript; charset=utf-8"
+        if path.endswith(".woff2"):
+            return "font/woff2"
+        if path.endswith(".svg"):
+            return "image/svg+xml"
+        return super().guess_type(path)
+
+    def _send_json(self, payload, status=200):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_json_body(self):
+        content_len = int(self.headers.get("Content-Length", 0) or 0)
+        if content_len <= 0:
+            return {}
+        raw = self.rfile.read(content_len).decode("utf-8", errors="ignore")
+        try:
+            return json.loads(raw)
+        except Exception:
+            return {}
+
+    def _handle_custom_routes(self):
+        clean_path = self.path.split("?", 1)[0].lstrip("/")
+
+        if (clean_path == "manifest.json" or clean_path.endswith("/manifest.json")) and not os.path.exists(os.path.join(ROOT, clean_path)):
+            self._send_json({
+                "name": "Book of RAF",
+                "short_name": "RAF",
+                "start_url": "/",
+                "display": "standalone",
+                "icons": []
+            })
+            return True
+
+        if clean_path.endswith("/api/session") or clean_path == "api/session" or "session" in clean_path:
+            self._read_json_body()
+            self._send_json(build_session_payload())
+            return True
+
+        if clean_path.endswith("/api/spin") or clean_path == "api/spin":
+            req = self._read_json_body()
+            bet = req.get("bet", 10)
+            buy_id = req.get("buy")
+            self._send_json(build_spin_result(bet, buy_id))
+            return True
+
+        if clean_path.startswith("api/"):
+            self._read_json_body()
+            self._send_json({"ok": True, "balance": SESSION_STATE["balance"]})
+            return True
+
+        return False
+
+    def do_POST(self):
+        if self._handle_custom_routes():
+            return
+        self._send_json({"ok": True})
+
+    def do_GET(self):
+        if self._handle_custom_routes():
+            return
+
+        clean_path = self.path.split("?", 1)[0].lstrip("/")
+        full_path = os.path.join(ROOT, clean_path)
+
+        if clean_path == "" or os.path.isdir(full_path) or os.path.exists(full_path):
+            return super().do_GET()
+
+        ext = os.path.splitext(clean_path)[1].lower()
+        if ext in (".png", ".jpg", ".jpeg", ".webp", ".gif"):
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(TINY_PNG)))
+            self.end_headers()
+            self.wfile.write(TINY_PNG)
+            return
+
+        if ext == ".svg":
+            svg = b'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"></svg>'
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml")
+            self.send_header("Content-Length", str(len(svg)))
+            self.end_headers()
+            self.wfile.write(svg)
+            return
+
+        return super().do_GET()
+
+with socketserver.TCPServer(("", PORT), Handler) as httpd:
+    print(f"Serving {ROOT} at http://localhost:{PORT} (Ctrl+C to stop)")
+    httpd.serve_forever()

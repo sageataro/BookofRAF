@@ -1,0 +1,29 @@
+Slot Game Kit/
+├── package.json                  ← original kit file
+├── package-lock.json             ← original kit lockfile
+├── lib/                          ← copy entire folder from the kit
+├── client/                       ← copy entire folder from the kit
+├── vendor/                       ← copy entire folder from the kit, including PixiJS
+├── schemas/                      ← copy entire folder from the kit
+├── engine/
+│   ├── engine.mjs                ← original kit file
+│   └── schema/                   ← copy entire folder from the kit
+└── games/
+    └── game/
+        ├── build-def.mjs
+        ├── game.json
+        ├── server.mjs            ← must contain `export const server = serveGame(...)`
+        ├── stage.json
+        ├── demo-specs/            ← keep the original scenario JSON files
+        ├── public/
+        │   ├── index.html
+        │   ├── cabinet.css
+        │   ├── game.js
+        │   ├── player-ro.js
+        │   ├── ui-ro.js
+        │   ├── money-ro.js
+        │   └── art/              ← copy whole folder: manifest, images, and subfolders
+        └── desktop/
+            ├── package.json      ← Electron package.json from my message
+            ├── main.cjs
+            └── build-windows.cjs

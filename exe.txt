@@ -1,0 +1,4 @@
+cd games/game/desktop
+$env:MATH_ENGINE_PATH = 'C:\cale\catre\math-engine-napi.win32-x64-msvc.node'
+npm install
+npm run build:windows

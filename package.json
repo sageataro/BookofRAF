@@ -1,0 +1,23 @@
+{
+  "name": "book-of-raf-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "build:windows": "node build-windows.cjs"
+  },
+  "devDependencies": {
+    "electron": "40.8.0",
+    "electron-builder": "26.8.1"
+  },
+  "build": {
+    "appId": "local.bookofraf.desktop",
+    "productName": "Book of RAF",
+    "files": ["main.cjs"],
+    "extraResources": [{ "from": "build-runtime", "to": "runtime" }],
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false
+    }
+  }
+}

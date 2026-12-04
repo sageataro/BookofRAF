@@ -1,0 +1,57 @@
+const { cpSync, existsSync, mkdirSync, rmSync } = require('node:fs');
+const { join, resolve } = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const kit = resolve(__dirname, '../../..');
+const runtime = join(__dirname, 'build-runtime');
+const suppliedEngine = process.env.MATH_ENGINE_PATH;
+
+if (
+  process.platform !== 'win32' ||
+  process.arch !== 'x64' ||
+  !suppliedEngine ||
+  !existsSync(resolve(suppliedEngine))
+) {
+  console.error('Buildul necesită Windows x64 și MATH_ENGINE_PATH către motorul nativ Windows x64.');
+  process.exit(1);
+}
+
+const engineFile = resolve(suppliedEngine);
+require(engineFile);
+
+mkdirSync(runtime);
+try {
+  mkdirSync(join(runtime, 'engine', 'bin'), { recursive: true });
+  mkdirSync(join(runtime, 'games', 'game'), { recursive: true });
+
+  for (const entry of [
+    'package.json', 'package-lock.json', 'lib', 'client', 'vendor',
+    'schemas', 'engine/engine.mjs', 'engine/schema'
+  ]) {
+    cpSync(join(kit, entry), join(runtime, entry), { recursive: true });
+  }
+
+  for (const entry of [
+    'server.mjs', 'build-def.mjs', 'game.json', 'stage.json',
+    'demo-specs', 'public'
+  ]) {
+    const path = join('games', 'game', entry);
+    cpSync(join(kit, path), join(runtime, path), { recursive: true });
+  }
+
+  cpSync(engineFile, join(runtime, 'engine', 'bin', 'windows-x64.node'));
+
+  execFileSync('cmd.exe', ['/d', '/c', 'npm ci --omit=dev --ignore-scripts'], {
+    cwd: runtime,
+    stdio: 'inherit'
+  });
+
+  execFileSync(process.execPath, [
+    require.resolve('electron-builder/cli.js'), '--win', 'portable', '--x64'
+  ], {
+    cwd: __dirname,
+    stdio: 'inherit'
+  });
+} finally {
+  rmSync(runtime, { recursive: true, force: true });
+}
