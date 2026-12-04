@@ -3,7 +3,7 @@ import { startPlayer } from './player-ro.js';
 const names = {
   base:'Tură de noapte',speciiFM:'Tură de noapte','specii-radio':'Rotire FM Specii',close:'Întâlniri de gradul trei',hold:'Energie ciudată',blackout:'Noaptea Minții',
   possession:'Nu eu, mașina!',possessionCrystal:'Nu eu, mașina!',NICU:'Spray paralizant',RAF:'Bora RAF · Joker',RAF_WIN:'Bora RAF · Joker',SMEN:'Șmen',UFO:'OZN',
-  ROCK:'Piatră din Siret',CRYSTAL:'Cristale 3-CMC',CAT:'Catalizator',CAT_LOSS:'Catalizator',E85:'Damele de pe E85',DETOUR:'Damele de pe E85',WITCH:'Vrăjitoarea satului',LUTON:'Bacău → Luton',TOMATO:'„Roșiile” din curte',POLICE:'Dacia Poliției',BOTTLE:'Tărie de doi lei',
+  ROCK:'Piatră din Siret',CRYSTAL:'Cristale 3-CMC',CAT:'Catalizator',CAT_LOSS:'Catalizator',E85:'Damele de pe E85',DETOUR:'Damele de pe E85',WITCH:'Vrăjitoarea satului',LUTON:'Bacău → Luton',TOMATO:'„Roșiile” din curte',POLICE:'Dacia Poliției',BOTTLE:'Tărie de doi lei',DRUNK:'Tărie de doi lei',
   dashboardBank:'Câștig reținut',driveFactor:'Multiplicator',roadOutcome:'Rezultatul opririi',respins:'Rerotiri','hold-and-win.roundValue':'Valoare adunată',
   'detour-tip':'Ocol pe E85 · Bacșiș','catalyst-cash':'Catalizator vândut','deferred-win-bank':'Câștig încasat',
 };
