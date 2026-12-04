@@ -40,13 +40,22 @@ export const createApi = function createApi({ base = new URL(document.currentScr
     offlineBalance = Math.max(0, offlineBalance - stake + totalWin);
     const events = [
       { type: "spin-start", modeId: "base", bet: stake },
-      { type: "board-resolve", modeId: "base", board: { cols, rows, cells } }
+      {
+        type: "board-resolve",
+        modeId: "base",
+        iteration: 0,
+        stops: [0, 0, 0, 0, 0],
+        board: { width: cols, height: rows, cols, rows, cells }
+      }
     ];
     if (payAmount > 0) {
       events.push({ type: "win", cells: [[0, 1], [1, 1], [2, 1]], payAmount });
     }
     events.push({ type: "spin-settle", modeId: "base", totalWin: payAmount });
-    return { balance: offlineBalance, events };
+    return {
+      balance: offlineBalance,
+      rounds: [{ mode: "base", events }]
+    };
   };
 
   const post = async (operation2, body = {}) => {
@@ -57,7 +66,7 @@ export const createApi = function createApi({ base = new URL(document.currentScr
       if (operation2 === "spin") {
         return makeOfflineSpin(body.bet);
       }
-      return { balance: offlineBalance, events: [] };
+      return { balance: offlineBalance, rounds: [] };
     }
     let response;
     try {
