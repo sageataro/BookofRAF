@@ -141,12 +141,14 @@ export function createUiBar({ kit, sound, bets, betIndex = Math.min(2, bets.leng
     get busy() { return busy; },
     get win() { return winState.v; }, // the win meter's current (possibly counting) value in cents
     setBusy(b) { busy = b; spinBtn.alpha = b ? 0.5 : 1; },
-    setBalance(cents) { balText.text = money(cents);fitValues(); },
+    setBalance(cents) { const safe = Number.isFinite(Number(cents)) ? Number(cents) : 0; balText.text = money(safe); fitValues(); },
     setWin(cents, ms = 0) {
+      const safeTarget = Number.isFinite(Number(cents)) ? Number(cents) : 0;
+      const startVal = Number.isFinite(Number(winState.v)) ? Number(winState.v) : 0;
       const seq = ++winSeq;
-      if (!ms) { winState.v = cents; winText.text = money(cents);fitValues(); return; }
-      const step = { v: winState.v };
-      kit.tween(step, { v: cents }, ms, ease.out, () => { if (seq === winSeq) { winState.v = step.v; winText.text = money(Math.round(step.v));fitValues(); } });
+      if (!ms) { winState.v = safeTarget; winText.text = money(safeTarget); fitValues(); return; }
+      const step = { v: startVal };
+      kit.tween(step, { v: safeTarget }, ms, ease.out, () => { if (seq === winSeq) { const cur = Number.isFinite(Number(step.v)) ? Math.round(step.v) : safeTarget; winState.v = cur; winText.text = money(cur); fitValues(); } });
     },
     onBetChange: null,
   };

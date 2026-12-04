@@ -891,3 +891,21 @@ if (!window.__stationMp3Controller) {
 if (window.__stationMp3Controller && typeof station !== "undefined") {
   window.__stationMp3Controller.applyTrack(station, false);
 }
+
+if (typeof e85Art !== "undefined" && e85Art && typeof tex !== "undefined" && tex.E85) {
+  const refreshE85 = () => {
+    try {
+      tex.E85.baseTexture?.update?.();
+      tex.E85.update?.();
+      if (tex.DETOUR && tex.DETOUR !== tex.E85) {
+        tex.DETOUR.baseTexture?.update?.();
+        tex.DETOUR.update?.();
+      }
+    } catch (_) {}
+  };
+  if (e85Art.complete && e85Art.naturalWidth > 0) {
+    refreshE85();
+  } else {
+    e85Art.addEventListener("load", refreshE85, { once: true });
+  }
+}
