@@ -16,6 +16,7 @@ export const createApi = function createApi({ base = new URL(document.currentScr
         cols: 5,
         rows: 3,
         symbols: symbolIds,
+        accumulators: [],
         presentationReels: { anchor: 0, reels: [] }
       }
     ],
