@@ -453,7 +453,12 @@ export async function startPlayer(options = {}) {
     activeMode = base.id; refreshHud();
     if (result.totalWin >= bar.bet * 20) { sound.fanfare(); await banner([[result.totalWin >= bar.bet * 60 ? "MEGA CÂȘTIG" : "CÂȘTIG MARE", 70], [money(result.totalWin), 46]], { hold: 1300 }); }
     await hooks.afterRound?.(result, ctx);
-    bar.setWin(Number.isFinite(Number(result?.totalWin)) ? Number(result.totalWin) : 0);
+    const apiTotalWin = Number(result?.totalWin);
+    const roundWin = Number.isFinite(apiTotalWin) && apiTotalWin > 0
+      ? apiTotalWin
+      : (Number.isFinite(Number(shownWin)) && Number(shownWin) > 0 ? Number(shownWin) : 0);
+    shownWin = roundWin;
+    bar.setWin(roundWin);
     balance = Number.isFinite(Number(result?.balance)) ? Number(result.balance) : balance; bar.setBalance(balance);
     busy = false; bar.setBusy(false);
   }
