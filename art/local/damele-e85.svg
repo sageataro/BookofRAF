@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112">
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="112" viewBox="0 0 100 112">
   <defs>
     <linearGradient id="coat" x2="1" y2="1"><stop stop-color="#ee9eab"/><stop offset=".45" stop-color="#953762"/><stop offset="1" stop-color="#33162f"/></linearGradient>
     <linearGradient id="hair" x2=".8" y2="1"><stop stop-color="#873a69"/><stop offset="1" stop-color="#211023"/></linearGradient>
