@@ -315,9 +315,7 @@ const game = await startPlayer({
       c.strokeRect(8, 8, w - 16, h - 16);
 
       c.fillStyle = `${accent}26`;
-      c.beginPath();
-      c.roundRect(20, 22, w - 40, h - 54, 10);
-      c.fill();
+      c.fillRect(20, 22, w - 40, h - 54);
 
       c.fillStyle = accent;
       c.font = 'bold 34px sans-serif';
