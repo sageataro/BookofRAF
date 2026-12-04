@@ -3,17 +3,17 @@
 // every engine event type. A new game is playable with this alone; games then theme it, swap
 // textures, or take over specific events through hooks. It never computes an outcome: boards,
 // values, wins and meters all come from the engine's events.
-import { createKit, createSound, createApi, loadFonts, splitPasses, boardFrom, createMeters, G, txt, ease } from "/_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/core.js";
+import { createKit, createSound, createApi, loadFonts, splitPasses, boardFrom, createMeters, G, txt, ease } from "./_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/core.js";
 import { money } from "./money-ro.js";
-import { preservesAspect } from "/_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/art-placement.js";
-import { counterLabel, drawnArtIds } from "/_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/presentation-observation.js";
-import { stageLayout } from "/_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/stage-layout.js";
-import { stripAt, stripCell, resolvedSource } from "/_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/reel-source.js";
-import { ReelGrid } from "/_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/reels.js";
-import { boardRect, globalRect, placedReelFrames } from "/_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/reel-frame.js";
+import { preservesAspect } from "./_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/art-placement.js";
+import { counterLabel, drawnArtIds } from "./_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/presentation-observation.js";
+import { stageLayout } from "./_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/stage-layout.js";
+import { stripAt, stripCell, resolvedSource } from "./_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/reel-source.js";
+import { ReelGrid } from "./_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/reels.js";
+import { boardRect, globalRect, placedReelFrames } from "./_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/reel-frame.js";
 import { createUiBar, DEFAULT_THEME } from "./ui-ro.js";
-import { framedCell, makeSymbolArt, symbolCellFactory, symbolRole } from "/_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/art.js";
-import { loadArt, applyStylized, backdropSprite, artToggle, animFor } from "/_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/stylized.js";
+import { framedCell, makeSymbolArt, symbolCellFactory, symbolRole } from "./_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/art.js";
+import { loadArt, applyStylized, backdropSprite, artToggle, animFor } from "./_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/stylized.js";
 
 const HUD_W = 280;
 

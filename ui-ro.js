@@ -1,6 +1,6 @@
 // Bottom control bar (served at /kit/ui.js): balance / bet / win fields, bet ±, info, sound,
 // optional feature-buy buttons and a round SPIN button. Space spins. Theme it per game.
-import { G, txt, ease } from "/_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/core.js";
+import { G, txt, ease } from "./_revisions/6a31e433-cd94-4584-8dbc-4f9d2f9274f1/kit/core.js";
 import { money } from "./money-ro.js";
 
 export const DEFAULT_THEME = {
