@@ -79,7 +79,11 @@ def build_session_payload():
                 {"id": "blackout", "name": "Noaptea Minții", "cols": 5, "rows": 3, "paylines": 20, "symbols": SYMBOL_IDS},
                 {"id": "possession", "name": "Nu eu, mașina!", "cols": 5, "rows": 3, "paylines": 20, "symbols": SYMBOL_IDS},
             ],
-            "featureBuys": [],
+            "featureBuys": [
+                {"id": "bonus-close", "cost": 25},
+                {"id": "bonus-hold", "cost": 30},
+                {"id": "bonus-blackout", "cost": 40},
+            ],
             "bets": [1, 2, 5, 10, 20, 50, 100],
             "defaultBet": 10,
         },

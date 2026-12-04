@@ -98,7 +98,11 @@ const STATIC_FALLBACK_SESSION = {
       { id: "possession", name: "Nu eu, mașina!", cols: 5, rows: 3, paylines: 20, symbols: STATIC_SYMBOL_IDS },
       { id: "speciiFM", name: "FM Specii", cols: 5, rows: 3, paylines: 20, symbols: STATIC_SYMBOL_IDS },
     ],
-    featureBuys: [],
+    featureBuys: [
+      { id: "bonus-close", cost: 25 },
+      { id: "bonus-hold", cost: 30 },
+      { id: "bonus-blackout", cost: 40 },
+    ],
     bets: [100, 200, 500, 1000, 2000, 5000, 10000],
     defaultBet: 1000,
   },
@@ -108,9 +112,16 @@ const STATIC_FALLBACK_SESSION = {
 const STATIC_BONUS_MODES = ["close", "hold", "blackout", "possession", "speciiFM"];
 let staticBalance = STATIC_FALLBACK_SESSION.balance;
 
-function buildStaticSpinResult(bet) {
+function buildStaticSpinResult(bet, opts = {}) {
   const safeBet = Number.isFinite(Number(bet)) && Number(bet) > 0 ? Number(bet) : 100;
-  staticBalance = Math.max(0, staticBalance - safeBet);
+  const buyMap = {
+    "bonus-close": { mult: 25, mode: "close", winMult: 4.5 },
+    "bonus-hold": { mult: 30, mode: "hold", winMult: 6.0 },
+    "bonus-blackout": { mult: 40, mode: "blackout", winMult: 8.5 },
+  };
+  const buySpec = opts?.buy ? buyMap[opts.buy] : null;
+  const charge = buySpec ? safeBet * buySpec.mult : safeBet;
+  staticBalance = Math.max(0, staticBalance - charge);
 
   const roll = Math.random();
   let winMult = 0;
@@ -121,7 +132,7 @@ function buildStaticSpinResult(bet) {
   let roundWin = Math.round(winMult * safeBet);
   const rounds = [{ mode: "base", events: [] }];
 
-  const hasBonus = Math.random() < 0.32;
+  const hasBonus = Boolean(buySpec) || Math.random() < 0.32;
   let pendingChoice = false;
 
   if (hasBonus) {
