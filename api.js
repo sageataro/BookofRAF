@@ -24,6 +24,12 @@ export const createApi = function createApi({ base = new URL(document.currentScr
     debugRequested: params.has("debug"),
     debugSpec: debug,
     async session() {
+      if (typeof location !== "undefined" && location.hostname.endsWith("github.io")) {
+        id = STATIC_FALLBACK_SESSION.id;
+        accessToken = STATIC_FALLBACK_SESSION.accessToken;
+        return STATIC_FALLBACK_SESSION;
+      }
+
       const session = await post("session");
       id = session.id;
       accessToken = session.accessToken;
@@ -32,4 +38,22 @@ export const createApi = function createApi({ base = new URL(document.currentScr
     spin: (bet, { buy, debug: once } = {}) => post("spin", { id, bet, buy, debug: once ?? debug }),
     choose: (optionIds) => post("choose", { id, optionIds })
   };
+};
+
+
+const STATIC_FALLBACK_SESSION = {
+  ok: true,
+  id: "static-session-1",
+  sessionId: "static-session-1",
+  accessToken: "static-session-token",
+  balance: 10000,
+  currency: "RON",
+  config: {
+    name: "Book of RAF",
+    symbols: [],
+    modes: [{ id: "base", name: "Tură de noapte", cols: 5, rows: 3, paylines: 20, symbols: [] }],
+    featureBuys: [],
+    bets: [100, 200, 500, 1000, 2000, 5000, 10000],
+    defaultBet: 1000,
+  },
 };
