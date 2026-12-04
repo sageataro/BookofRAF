@@ -5,7 +5,7 @@ const names = {
   possession:'Nu eu, mașina!',possessionCrystal:'Nu eu, mașina!',NICU:'Spray paralizant',RAF:'Bora RAF · Joker',RAF_WIN:'Bora RAF · Joker',SMEN:'Șmen',UFO:'OZN',
   ROCK:'Piatră din Siret',CRYSTAL:'Cristale 3-CMC',CAT:'Catalizator',CAT_LOSS:'Catalizator',E85:'Damele de pe E85',DETOUR:'Damele de pe E85',WITCH:'Vrăjitoarea satului',LUTON:'Bacău → Luton',TOMATO:'„Roșiile” din curte',POLICE:'Dacia Poliției',BOTTLE:'Tărie de doi lei',DRUNK:'Tărie de doi lei',
   dashboardBank:'Câștig reținut',driveFactor:'Multiplicator',roadOutcome:'Rezultatul opririi',respins:'Rerotiri','hold-and-win.roundValue':'Valoare adunată',
-  'detour-tip':'Ocol pe E85 · Bacșiș','catalyst-cash':'Catalizator vândut','deferred-win-bank':'Câștig încasat',
+  'detour-tip':'Ocol pe E85 · Bacșiș','blat-run':'Rulaj pe blat · +0,65×','deferred-win-bank':'Câștig încasat',
 };
 const label = {RAF:'RAF · JOKER',UFO:'OZN',ROCK:'PIATRĂ DIN SIRET',CRYSTAL:'3-CMC',CAT:'CATALIZATOR',E85:'E85',WITCH:'VRĂJITOAREA',TOMATO:'„ROȘII”',POLICE:'POLIȚIA'};
 const icons = {NICU:'✦',RAF:'▰',UFO:'⏣',ROCK:'☄',CRYSTAL:'◆',CAT:'▰',E85:'♟',WITCH:'☾',LUTON:'✈',TOMATO:'❧',POLICE:'▰',BOTTLE:'▮'};
@@ -344,7 +344,7 @@ const game = await startPlayer({
     tex.DETOUR=tex.E85;
     tex.SMEN=art.images.WITCH??tex.WITCH;
   },
-  describe:`<h2>REGULILE SATULUI</h2><p>Cele 20 de linii fixe plătesc de la stânga la dreapta. Damele de pe E85 plătesc oriunde. Bora RAF este joker și se extinde pe rolele 2–4, fără a acoperi simbolurile speciale.</p><p><b>Catalizator:</b> împreună cu Bora ori Dacia aduce un bonus de 0,65× miza sau taie 25% din câștigul rotirii. Ocolul pe E85 dă bacșiș sau înjumătățește câștigul. În Ispita Borei, încasezi sau riști: 50% pentru 5× și 50% pentru nimic.</p><p><b>Întâlniri de gradul trei:</b> 3+ OZN-uri dau 10 rotiri fără simboluri mici. <b>Energie ciudată:</b> 3+ pietre declanșează 3 rerotiri, resetate la fiecare piatră nouă. <b>Noaptea Minții:</b> Bora + Catalizator + cristale dau 5 rotiri la 2×.</p><p><b>Șmen:</b> după un câștig cu Vrăjitoarea lângă Bora, Nicu se întâlnește cu un necunoscut la 02:30. Încasează sau acceptă: 50% șanse să dublezi câștigul, 50% să pierzi 25% din el. Șmenul are prioritate față de Ispita Borei. Uneori, după o pierdere, Bora posedată forțează un câștig cu cristale sau „roșii”. FM Specii favorizează OZN-urile și cristalele.</p>`,
+  describe:`<h2>REGULILE SATULUI</h2><p>Cele 20 de linii fixe plătesc de la stânga la dreapta. Damele de pe E85 plătesc oriunde. Bora RAF este joker și se extinde pe rolele 2–4, fără a acoperi simbolurile speciale.</p><p><b>Rulaj pe blat:</b> împreună cu Bora ori Dacia aduce un bonus de 0,65× miza sau taie 25% din câștigul rotirii. Ocolul pe E85 dă bacșiș sau înjumătățește câștigul. În Ispita Borei, încasezi sau riști: 50% pentru 5× și 50% pentru nimic.</p><p><b>Întâlniri de gradul trei:</b> 3+ OZN-uri dau 10 rotiri fără simboluri mici. <b>Energie ciudată:</b> 3+ pietre declanșează 3 rerotiri, resetate la fiecare piatră nouă. <b>Noaptea Minții:</b> Bora + „Rulaj pe blat” + cristale dau 5 rotiri la 2×.</p><p><b>Șmen:</b> după un câștig cu Vrăjitoarea lângă Bora, Nicu se întâlnește cu un necunoscut la 02:30. Încasează sau acceptă: 50% șanse să dublezi câștigul, 50% să pierzi 25% din el. Șmenul are prioritate față de Ispita Borei. Uneori, după o pierdere, Bora posedată forțează un câștig cu cristale sau „roșii”. FM Specii favorizează OZN-urile și cristalele.</p>`,
   hooks:{
     winSound(total,sound) {
       const pitches=total>=10?[262,330,392,523,659,784]:total>=2?[330,440,554,660]:[520,690];
@@ -434,8 +434,8 @@ for (const el of document.querySelectorAll('#stage *')) {
       }
 
       if(event.type==='spin-settle' && effectForMode(stage.dataset.mode)) bonusBurst(effectForMode(stage.dataset.mode),sound,Number(event.totalWin)>0?26:12);
-      if(event.type==='prize-resolved' && ['detour-tip','catalyst-cash'].includes(event.prizeId)) bonusBurst('road',sound,30);
-      if(event.type==='symbol-mutate' && event.symbols?.some(symbol=>['DETOUR','CAT_LOSS'].includes(symbol))) bonusBurst('possession',sound,16);
+      if(event.type==='prize-resolved' && ['detour-tip','blat-run'].includes(event.prizeId)) bonusBurst('road',sound,30);
+      if(event.type==='symbol-mutate' && event.symbols?.some(symbol=>['DETOUR','BLAT_RUN'].includes(symbol))) bonusBurst('possession',sound,16);
       if(event.type==='symbol-mutate' && event.symbols?.includes('DETOUR')) reaction.textContent='Ocol pe E85 · câștig înjumătățit';
       if(event.type==='choice-requested') {
         auto=false;updateAuto();
@@ -452,7 +452,7 @@ for (const el of document.querySelectorAll('#stage *')) {
           reaction.textContent='S-au încuiat portierele.';
         }
       }
-      if(event.type==='symbol-mutate' && event.symbols?.includes('CAT_LOSS')) reaction.textContent='Control la catalizator · minus 25%';
+      if(event.type==='symbol-mutate' && event.symbols?.includes('BLAT_RUN')) reaction.textContent='Rulaj pe blat · minus 25%';
       if(event.type==='choice-resolved') dashboard.hidden=true;
       if(event.type==='state-update' && event.key==='respins') counter.textContent=`Energie ciudată · ${event.newValue} rerotiri`;
       if(event.type==='state-update' && event.namespace==='spin-counter' && ['close','blackout'].includes(event.key)) counter.textContent=`${names[event.key]} · ${event.newValue} rămase`;
