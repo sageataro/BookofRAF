@@ -6,7 +6,7 @@ export const createApi = function createApi({ base = new URL(document.currentScr
   let offlineMode = false;
   let offlineBalance = 10000;
 
-  const symbolIds = ["RAF", "RAF_WIN", "UFO", "SMEN", "NICU", "possession", "possessionCrystal", "DETOUR", "CAT_LOSS", "BLANK"];
+  const symbolIds = ["RAF", "UFO", "DRUNK", "WITCH", "ROCK", "TOMATO", "A", "K", "Q", "J", "LUTON", "POLICE", "CRYSTAL", "NICU"];
   const fallbackConfig = {
     name: "BOOK OF RAF",
     bets: [20, 40, 60, 100, 200, 500, 1000, 2000, 5000, 10000],
@@ -22,14 +22,14 @@ export const createApi = function createApi({ base = new URL(document.currentScr
     featureBuys: [],
     symbols: symbolIds.map((symId) => ({
       id: symId,
-      role: symId === "RAF" || symId === "RAF_WIN" ? "wild" : symId === "UFO" ? "scatter" : symId === "BLANK" ? "blank" : "high"
+      role: symId === "RAF" ? "wild" : symId === "UFO" ? "scatter" : ["A", "K", "Q", "J"].includes(symId) ? "low" : "high"
     }))
   };
 
   const makeOfflineSpin = (bet = 100) => {
     const stake = Math.max(1, Number(bet) || 100);
     const cols = 5, rows = 3;
-    const pool = ["RAF", "UFO", "SMEN", "NICU", "possession", "DETOUR", "CAT_LOSS", "BLANK"];
+    const pool = symbolIds;
     const pick = () => pool[Math.floor(Math.random() * pool.length)];
     const cells = Array.from({ length: cols }, () =>
       Array.from({ length: rows }, () => ({ symbol: pick(), value: 0, multiplier: 1, locked: false }))
