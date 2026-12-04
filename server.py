@@ -172,7 +172,7 @@ def build_spin_result(bet, buy_id=None):
         bonus_mode = "hold"
     elif buy_id == "bonus-blackout":
         bonus_mode = "blackout"
-    elif random.random() < 0.15:
+    elif random.random() < 0.30:
         bonus_mode = random.choice(BONUS_MODES)
 
     if bonus_mode:
@@ -196,13 +196,30 @@ def build_spin_result(bet, buy_id=None):
             ],
         })
 
+    trigger_choice = bonus_mode in ("possession", "speciiFM") and random.random() < 0.55
+    if trigger_choice:
+        rounds.append({
+            "mode": bonus_mode or "possession",
+            "events": [
+                {
+                    "type": "choice-requested",
+                    "title": "CONTROL PE VOLAN · RAF",
+                    "prompt": "Alege o opțiune înainte de următoarea etapă:",
+                    "options": [
+                        {"id": "gas", "label": "FULL GAS (Risc + Bonus)"},
+                        {"id": "safe", "label": "FRÂNĂ LA LIMITĂ (Câștig sigur)"},
+                    ],
+                }
+            ],
+        })
+
     SESSION_STATE["balance"] += total_win_money
 
     return {
         "ok": True,
         "balance": SESSION_STATE["balance"],
         "totalWin": total_win_money,
-        "pendingChoice": False,
+        "pendingChoice": bool(trigger_choice),
         "rounds": rounds,
     }
 
