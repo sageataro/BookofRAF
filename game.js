@@ -820,7 +820,6 @@ if (!window.__stationMp3Controller) {
     let currentSrc = "";
     let wantsPlay = false;
     let userMuted = false;
-    let userMuted = false;
 
     function applyTrack(stationIdx, forceRestart = false) {
       const idx = stationIdx === 1 ? 1 : 0;
