@@ -59,6 +59,27 @@ export const createApi = function createApi({ base = new URL(document.currentScr
 };
 
 
+const STATIC_SYMBOLS = [
+  { id: "RAF", label: "Bora RAF · Joker", role: "wild", pays: [{ table: { 3: 1, 4: 4, 5: 15 } }] },
+  { id: "NICU", label: "Nicu", role: "high", pays: [{ table: { 3: 0.8, 4: 2.5, 5: 9 } }] },
+  { id: "CAT", label: "Catalizator", role: "mid", pays: [{ table: { 3: 0.55, 4: 1.8, 5: 7 } }] },
+  { id: "E85", label: "Damele de pe E85", role: "mid", pays: [{ table: { 3: 0.4, 4: 1.5, 5: 5 }, anywhere: true }] },
+  { id: "WITCH", label: "Vrăjitoarea satului", role: "mid", pays: [{ table: { 3: 0.4, 4: 1.5, 5: 5 } }] },
+  { id: "LUTON", label: "Bacău → Luton", role: "mid", pays: [{ table: { 3: 0.35, 4: 1.2, 5: 4 } }] },
+  { id: "TOMATO", label: "„Roșiile” din curte", role: "mid", pays: [{ table: { 3: 0.3, 4: 1, 5: 3 } }] },
+  { id: "POLICE", label: "Dacia Poliției", role: "mid", pays: [{ table: { 3: 0.25, 4: 0.8, 5: 2.5 } }] },
+  { id: "BOTTLE", label: "Tărie de doi lei", role: "low", pays: [{ table: { 3: 0.12, 4: 0.4, 5: 1.2 } }] },
+  { id: "A", label: "A", role: "low", pays: [{ table: { 3: 0.2, 4: 0.62, 5: 2 } }] },
+  { id: "K", label: "K", role: "low", pays: [{ table: { 3: 0.18, 4: 0.55, 5: 1.8 } }] },
+  { id: "Q", label: "Q", role: "low", pays: [{ table: { 3: 0.16, 4: 0.5, 5: 1.6 } }] },
+  { id: "J", label: "J", role: "low", pays: [{ table: { 3: 0.14, 4: 0.45, 5: 1.4 } }] },
+  { id: "UFO", label: "OZN", role: "special", scatter: true, pays: [] },
+  { id: "ROCK", label: "Piatră din Siret", role: "value", pays: [] },
+  { id: "CRYSTAL", label: "Cristale 3-CMC", role: "value", pays: [] },
+];
+
+const STATIC_SYMBOL_IDS = STATIC_SYMBOLS.map((s) => s.id);
+
 const STATIC_FALLBACK_SESSION = {
   ok: true,
   id: "static-session-1",
@@ -68,8 +89,15 @@ const STATIC_FALLBACK_SESSION = {
   currency: "RON",
   config: {
     name: "Book of RAF",
-    symbols: [],
-    modes: [{ id: "base", name: "Tură de noapte", cols: 5, rows: 3, paylines: 20, symbols: [] }],
+    symbols: STATIC_SYMBOLS,
+    modes: [
+      { id: "base", name: "Tură de noapte", cols: 5, rows: 3, paylines: 20, symbols: STATIC_SYMBOL_IDS },
+      { id: "close", name: "Închidere", cols: 5, rows: 3, paylines: 20, symbols: STATIC_SYMBOL_IDS },
+      { id: "hold", name: "Energie ciudată", cols: 5, rows: 3, paylines: 20, symbols: STATIC_SYMBOL_IDS },
+      { id: "blackout", name: "Noaptea Minții", cols: 5, rows: 3, paylines: 20, symbols: STATIC_SYMBOL_IDS },
+      { id: "possession", name: "Nu eu, mașina!", cols: 5, rows: 3, paylines: 20, symbols: STATIC_SYMBOL_IDS },
+      { id: "speciiFM", name: "FM Specii", cols: 5, rows: 3, paylines: 20, symbols: STATIC_SYMBOL_IDS },
+    ],
     featureBuys: [],
     bets: [100, 200, 500, 1000, 2000, 5000, 10000],
     defaultBet: 1000,
