@@ -262,17 +262,40 @@ const game = await startPlayer({
         canvas.textAlign='center';canvas.textBaseline='middle';canvas.lineJoin='round';canvas.font=icons[id]?'bold 62px serif':'900 83px Georgia';
         if(id==='POLICE' && policeArt.naturalWidth) {const image=policeArt;const scale=Math.min(120/image.width,112/image.height);canvas.drawImage(image,(w-image.width*scale)/2,(h-image.height*scale)/2,image.width*scale,image.height*scale);return;}
         if(id==='E85') {
-          if(e85Art.naturalWidth) {canvas.drawImage(e85Art,13,4,106,110);}
-          else {
-            canvas.lineWidth=5;canvas.strokeStyle='#060d16';canvas.strokeText(icons[id]??id,w/2,h*.46);canvas.fillStyle=color;canvas.fillText(icons[id]??id,w/2,h*.46);
-            e85Art.addEventListener('load',()=>{
+          const drawE85Fallback = (ctx2) => {
+            ctx2.save();
+            ctx2.strokeStyle='#060d16';
+            ctx2.lineWidth=4;
+            ctx2.fillStyle='#2a1222';
+            ctx2.beginPath();
+            ctx2.roundRect(24,18,84,74,14);
+            ctx2.fill();
+            ctx2.stroke();
+            ctx2.fillStyle=color;
+            ctx2.font='bold 48px serif';
+            ctx2.textAlign='center';
+            ctx2.textBaseline='middle';
+            ctx2.fillText(icons[id]??'♟',w/2,h*.46);
+            ctx2.restore();
+          };
+          if(e85Art.complete && e85Art.naturalWidth) {
+            canvas.drawImage(e85Art,13,4,106,110);
+          } else {
+            drawE85Fallback(canvas);
+            const onE85Done = () => {
               const g2=canvas.getContext('2d');
               g2.clearRect(0,0,w,h);
               const glow2=g2.createRadialGradient(w/2,h*.46,2,w/2,h*.46,w*.49);glow2.addColorStop(0,`${color}55`);glow2.addColorStop(1,`${color}00`);g2.fillStyle=glow2;g2.fillRect(0,0,w,h);
-              g2.drawImage(e85Art,13,4,106,110);
+              if(e85Art.naturalWidth) {
+                g2.drawImage(e85Art,13,4,106,110);
+              } else {
+                drawE85Fallback(g2);
+              }
               if(label[id]){g2.font='bold 10px sans-serif';g2.fillStyle=color;g2.textAlign='center';g2.textBaseline='middle';g2.fillText(label[id],w/2,h*.86);}
-              tex[id]?.baseTexture?.update?.(); tex[id]?.update?.(); tex[id]?.update?.();
-            },{once:true});
+              tex[id]?.baseTexture?.update?.(); tex[id]?.update?.();
+            };
+            e85Art.addEventListener('load', onE85Done, {once:true});
+            e85Art.addEventListener('error', onE85Done, {once:true});
           }
         }
         else if(!drawObject(canvas,id)) { canvas.lineWidth=5;canvas.strokeStyle='#060d16';canvas.strokeText(icons[id]??id,w/2,h*.46);canvas.fillStyle=color;canvas.fillText(icons[id]??id,w/2,h*.46); }
