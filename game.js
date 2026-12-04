@@ -129,7 +129,7 @@ function drawObject(canvas,id) {
     canvas.save();canvas.translate(66,66);canvas.rotate(-.18);
     const metal=canvas.createLinearGradient(-23,0,23,0);
     metal.addColorStop(0,'#1b2329');metal.addColorStop(.32,'#66767a');metal.addColorStop(.68,'#303b45');metal.addColorStop(1,'#131923');
-    canvas.beginPath();canvas.roundRect(-22,-30,44,75,9);canvas.fillStyle=metal;canvas.fill();
+    canvas.beginPath();canvas.rect(-22,-30,44,75,9);canvas.fillStyle=metal;canvas.fill();
     polygon([[-18,-27],[-16,-45],[13,-45],[20,-35],[20,-27]],'#252c35');
     canvas.fillStyle='#f18755';canvas.fillRect(-13,-42,23,8);canvas.fillRect(-21,-10,42,27);
     polygon([[0,-6],[10,11],[-10,11]],'#3d2930');
@@ -268,7 +268,7 @@ const game = await startPlayer({
             ctx2.lineWidth=4;
             ctx2.fillStyle='#2a1222';
             ctx2.beginPath();
-            ctx2.roundRect(24,18,84,74,14);
+            ctx2.rect(24,18,84,74,14);
             ctx2.fill();
             ctx2.stroke();
             ctx2.fillStyle=color;
