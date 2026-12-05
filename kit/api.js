@@ -32,6 +32,7 @@ export const createApi = function createApi({ base = new URL(document.currentScr
     const syms = coords.map(([c, r]) => boardCells[c]?.[r]?.symbol);
     if (syms.some((sym) => !sym)) return null;
     const target = syms.find((sym) => sym !== "RAF") || "RAF";
+    if (target !== "RAF" && !paySymbols.includes(target)) return null;
     let runLen = 0;
     for (const sym of syms) {
       if (sym === target || sym === "RAF") runLen += 1;
