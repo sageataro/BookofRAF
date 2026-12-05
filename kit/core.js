@@ -242,6 +242,12 @@ export function createSound() {
         this.tone(f, 0.28, { type: "triangle", v: 0.182, to: f * 1.015, at: i * 0.07 });
       });
     },
+    bonusTextSfx() {
+      if (!this.on) return;
+      this.tone(698.46, 0.11, { type: "triangle", v: 0.42, to: 932.33 });
+      this.tone(1046.5, 0.14, { type: "sine", v: 0.34, to: 1396.91, at: 0.055 });
+      this.noise(0.08, { v: 0.18, f: 2400, to: 4200, at: 0.02 });
+    },
     bonusJingle() {
       if (!this.on) return;
       const notes = [587.33, 783.99, 987.77, 1174.66, 987.77, 1318.51];

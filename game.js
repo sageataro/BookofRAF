@@ -1155,3 +1155,142 @@ window.addEventListener('pointerdown', () => {
     }
   });
 })();
+
+(() => {
+  if (window.__bonusTextAndMeetupMusicHooked) return;
+  window.__bonusTextAndMeetupMusicHooked = true;
+
+  const isBonusMode = (m) => Boolean(m && m !== "base" && m !== "speciiFM" && m !== "specii-radio");
+  const getSound = () => window.__game?.sound || (typeof game !== "undefined" ? game?.sound : null);
+
+  let meetupMusicTimer = null;
+  let meetupMusicStep = 0;
+  let inMeetupMusic = false;
+  let wasStationPlayingBeforeMeetup = false;
+
+  const stopMeetupMusic = () => {
+    inMeetupMusic = false;
+    if (meetupMusicTimer) {
+      clearTimeout(meetupMusicTimer);
+      meetupMusicTimer = null;
+    }
+    const mp3 = window.__stationMp3Controller;
+    if (mp3 && wasStationPlayingBeforeMeetup) {
+      try {
+        if (mp3.player) {
+          mp3.player.volume = typeof STATION_MUSIC_VOLUME !== "undefined" ? STATION_MUSIC_VOLUME : 0.7;
+          mp3.player.play().catch(() => {});
+        }
+      } catch {}
+    }
+    wasStationPlayingBeforeMeetup = false;
+  };
+
+  const stepMeetupMusic = () => {
+    if (!inMeetupMusic) return;
+    const snd = getSound();
+    if (snd && snd.on && !document.hidden) {
+      const bassNotes = [55, 55, 65.41, 61.74, 49, 49, 58.27, 55];
+      const leadNotes = [220, 261.63, 329.63, 392.0, 329.63, 293.66, 261.63, 329.63];
+      const i = meetupMusicStep++ % 8;
+      snd.tone(bassNotes[i], 0.36, { type: "sawtooth", v: 0.16, to: bassNotes[i] * 0.96 });
+      snd.tone(leadNotes[i], 0.24, { type: "triangle", v: 0.14, to: leadNotes[i] * 1.01, at: 0.06 });
+      if (i === 2 || i === 6) {
+        snd.tone(leadNotes[i] * 1.5, 0.2, { type: "sine", v: 0.1, at: 0.12 });
+      }
+    }
+    meetupMusicTimer = setTimeout(stepMeetupMusic, 290);
+  };
+
+  const startMeetupMusic = () => {
+    if (inMeetupMusic) return;
+    inMeetupMusic = true;
+    meetupMusicStep = 0;
+    const mp3 = window.__stationMp3Controller;
+    if (mp3?.player && !mp3.player.paused) {
+      wasStationPlayingBeforeMeetup = true;
+      try { mp3.player.pause(); } catch {}
+    } else {
+      wasStationPlayingBeforeMeetup = false;
+    }
+    stepMeetupMusic();
+  };
+
+  // Observam deschiderea / inchiderea #meetup si schimbarile de text din #meetup-message
+  const bindMeetupObservers = () => {
+    const meetup = document.querySelector("#meetup");
+    const msgEl = document.querySelector("#meetup-message");
+    if (meetup) {
+      const checkMeetup = () => {
+        const visible = !meetup.hidden && getComputedStyle(meetup).display !== "none";
+        if (visible) {
+          startMeetupMusic();
+          getSound()?.bonusTextSfx?.();
+        } else {
+          stopMeetupMusic();
+        }
+      };
+      new MutationObserver(checkMeetup).observe(meetup, {
+        attributes: true,
+        attributeFilter: ["hidden", "style", "class"]
+      });
+      checkMeetup();
+    }
+    if (msgEl) {
+      let lastMsg = msgEl.textContent || "";
+      const onMsgChange = () => {
+        const cur = msgEl.textContent || "";
+        if (cur && cur !== lastMsg) {
+          lastMsg = cur;
+          if (meetup && !meetup.hidden) {
+            getSound()?.bonusTextSfx?.();
+          }
+        }
+      };
+      new MutationObserver(onMsgChange).observe(msgEl, {
+        childList: true,
+        characterData: true,
+        subtree: true
+      });
+    }
+  };
+
+  // Observam bannerele / textele aparute pe ecran in modurile bonus
+  const bindBonusTextObserver = () => {
+    let lastBannerText = "";
+    const checkMutations = (mutations) => {
+      const m = document.querySelector("#stage")?.dataset?.mode || "";
+      if (!isBonusMode(m)) return;
+      for (const mut of mutations) {
+        for (const node of mut.addedNodes) {
+          if (!(node instanceof HTMLElement)) continue;
+          const txt = (node.textContent || "").trim();
+          if (!txt || txt.length > 140) continue;
+          const looksLikeBanner =
+            node.matches('[class*="banner"], [id*="banner"], [class*="toast"], [class*="callout"], [class*="overlay"]') ||
+            Boolean(node.querySelector?.('[class*="banner"], [id*="banner"]')) ||
+            (node.parentElement === document.body && node.offsetHeight > 24);
+          if (looksLikeBanner && txt !== lastBannerText) {
+            lastBannerText = txt;
+            getSound()?.bonusTextSfx?.();
+            return;
+          }
+        }
+      }
+    };
+    new MutationObserver(checkMutations).observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      bindMeetupObservers();
+      bindBonusTextObserver();
+    }, { once: true });
+  } else {
+    bindMeetupObservers();
+    bindBonusTextObserver();
+  }
+})();
