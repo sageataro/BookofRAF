@@ -796,14 +796,14 @@ if(game) {
     if(playing && sound.on && !document.hidden) {
       const step=beat++%8;
       if(station===0) {
-        if([0,3,4].includes(step)) sound.tone(92,.19,{to:43,v:.14});
-        if(step===2||step===6) sound.noise(.12,{f:2400,v:.09});
-        sound.noise(.035,{f:7200,v:.025});
-        if(step%2===0) sound.tone([55,55,65.4,49][step/2],.27,{type:'triangle',v:.07});
+        if([0,3,4].includes(step)) sound.tone(92,.19,{to:43,v:.055});
+        if(step===2||step===6) sound.noise(.12,{f:2400,v:.032});
+        sound.noise(.035,{f:7200,v:.01});
+        if(step%2===0) sound.tone([55,55,65.4,49][step/2],.27,{type:'triangle',v:.028});
       } else {
-        if(step%2===0) sound.tone([48,50.4,47,57][step/2],.34,{type:'sawtooth',v:.028,to:44});
-        sound.tone([311,233,185,0,277,0,208,155][step]||78,.25,{type:'triangle',v:.035,to:65});
-        if(step===0||step===5) sound.noise(.26,{f:540,to:95,v:.05});
+        if(step%2===0) sound.tone([48,50.4,47,57][step/2],.34,{type:'sawtooth',v:.012,to:44});
+        sound.tone([311,233,185,0,277,0,208,155][step]||78,.25,{type:'triangle',v:.015,to:65});
+        if(step===0||step===5) sound.noise(.26,{f:540,to:95,v:.02});
       }
     }
     musicTimer = setTimeout(stepMusic,station?174:157);
