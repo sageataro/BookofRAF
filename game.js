@@ -1094,7 +1094,11 @@ window.addEventListener('pointerdown', () => {
   const syncBed = () => {
     const snd = getSound();
     if (!snd) return;
-    if (inBonusBed || inMeetupBed) {
+    if (inMeetupBed) {
+      snd.stopMysteryBed?.();
+      return;
+    }
+    if (inBonusBed) {
       snd.startMysteryBed?.();
     } else {
       snd.stopMysteryBed?.();
@@ -1184,6 +1188,10 @@ window.addEventListener('pointerdown', () => {
       } catch {}
     }
     wasStationPlayingBeforeMeetup = false;
+    const m = document.querySelector("#stage")?.dataset?.mode || "base";
+    if (m && m !== "base" && m !== "speciiFM" && m !== "specii-radio") {
+      try { getSound()?.startMysteryBed?.(); } catch {}
+    }
   };
 
   const stepMeetupMusic = () => {
@@ -1206,6 +1214,7 @@ window.addEventListener('pointerdown', () => {
     if (inMeetupMusic) return;
     inMeetupMusic = true;
     meetupMusicStep = 0;
+    try { getSound()?.stopMysteryBed?.(); } catch {}
     const mp3 = window.__stationMp3Controller;
     if (mp3?.player && !mp3.player.paused) {
       wasStationPlayingBeforeMeetup = true;
