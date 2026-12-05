@@ -26,7 +26,7 @@ export const createApi = function createApi({ base = new URL(document.currentScr
   };
 
   const bonusModes = ["close", "hold", "blackout", "possession"];
-  const paySymbols = symbolIds.filter((sym) => sym !== "RAF" && sym !== "UFO" && sym !== "POLICE");
+  const paySymbols = symbolIds.filter((sym) => sym !== "RAF" && sym !== "UFO" && sym !== "POLICE" && sym !== "DRUNK");
 
   const scoreLine = (coords, boardCells) => {
     const syms = coords.map(([c, r]) => boardCells[c]?.[r]?.symbol);
