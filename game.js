@@ -955,9 +955,11 @@ if (!window.__stationMp3Controller) {
       1: "art/Specii1.mp3",
     };
 
+    const STATION_MUSIC_VOLUME = 0.7;
     const player = new Audio();
     player.loop = true;
     player.preload = "auto";
+    player.volume = STATION_MUSIC_VOLUME;
     let currentSrc = "";
     let wantsPlay = false;
     let userMuted = false;
