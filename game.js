@@ -433,7 +433,48 @@ for (const el of document.querySelectorAll('#stage *')) {
         if(isStreet(event.modeId)||/^(drive|collect|smen)/.test(event.modeId)) return true;
       }
 
+const nicuNoWinLines = [
+  "Nu mai vin niciodată aici.",
+  "La Max Bet la Pitești era treabă...",
+  "Îl sparg.",
+  "Bă, nimic nu-mi dă azi.",
+  "Aoleo.",
+  "Bă, nimica, bă.",
+  "Te fură pe față."
+];
+
+const nicuWinLines = [
+  "Da, băăăă, daa.",
+  "RAF.",
+  "Fac poză să le trimit.",
+  "Îmi iau X6.",
+  "Așa, tată, așa!",
+  "Bă, a început să scuipe.",
+  "Lasă că știe el cine e Nicu.",
+  "Ăsta da început de seară.",
+  "Punem la loc ce-am pierdut azi?",
+  "Bă, nu mai e glumă, s-a încălzit aparatul.",
+  "Ia uite ce frumos pică pe linie.",
+  "Așa-i când stai cuminte și aștepți."
+];
+
+let lastNicuLine = "";
+function pickNicuLine(list) {
+  if (!list.length) return "";
+  if (list.length === 1) return list[0];
+  const pool = list.filter((line) => line !== lastNicuLine);
+  const chosen = pool[Math.floor(Math.random() * pool.length)];
+  lastNicuLine = chosen;
+  return chosen;
+}
+
       if(event.type==='spin-settle' && effectForMode(stage.dataset.mode)) bonusBurst(effectForMode(stage.dataset.mode),sound,Number(event.totalWin)>0?26:12);
+      if(event.type==='win' && Number(event.payAmount ?? event.totalWin ?? 0)>0) reaction.textContent=pickNicuLine(nicuWinLines);
+      if(event.type==='spin-settle') {
+        const winAmount=Number(event.totalWin ?? 0);
+        if(winAmount>0) reaction.textContent=pickNicuLine(nicuWinLines);
+        else if(!isStreet(stage.dataset.mode) && !/^(drive|collect|smen)/.test(stage.dataset.mode ?? '')) reaction.textContent=pickNicuLine(nicuNoWinLines);
+      }
       if(event.type==='prize-resolved' && ['detour-tip','blat-run'].includes(event.prizeId)) bonusBurst('road',sound,30);
       if(event.type==='symbol-mutate' && event.symbols?.some(symbol=>['DETOUR','BLAT_RUN'].includes(symbol))) bonusBurst('possession',sound,16);
       if(event.type==='symbol-mutate' && event.symbols?.includes('DETOUR')) reaction.textContent='Ocol pe E85 · câștig înjumătățit';
