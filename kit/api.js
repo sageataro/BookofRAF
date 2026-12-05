@@ -26,7 +26,7 @@ export const createApi = function createApi({ base = new URL(document.currentScr
   };
 
   const bonusModes = ["close", "hold", "blackout", "possession"];
-  const paySymbols = symbolIds.filter((sym) => sym !== "RAF" && sym !== "UFO");
+  const paySymbols = symbolIds.filter((sym) => sym !== "RAF" && sym !== "UFO" && sym !== "POLICE");
 
   const scoreLine = (coords, boardCells) => {
     const syms = coords.map(([c, r]) => boardCells[c]?.[r]?.symbol);
@@ -47,7 +47,8 @@ export const createApi = function createApi({ base = new URL(document.currentScr
   const makeOfflineSpin = (bet = 100, { buy } = {}) => {
     const stake = Math.max(1, Number(bet) || 100);
     const cols = 5, rows = 3;
-    const pick = () => symbolIds[Math.floor(Math.random() * symbolIds.length)];
+    const spinPool = symbolIds.filter((sym) => sym !== "POLICE");
+    const pick = () => spinPool[Math.floor(Math.random() * spinPool.length)];
     const cells = Array.from({ length: cols }, () =>
       Array.from({ length: rows }, () => ({ symbol: pick(), value: 0, multiplier: 1, locked: false }))
     );
@@ -122,7 +123,7 @@ export const createApi = function createApi({ base = new URL(document.currentScr
         const bonusCells = Array.from({ length: cols }, () =>
           Array.from({ length: rows }, () => {
             const sym = Math.random() < 0.35
-              ? (modeId === "hold" ? "CRYSTAL" : modeId === "blackout" ? "RAF" : "UFO")
+              ? (modeId === "hold" ? "CRYSTAL" : modeId === "blackout" ? "RAF" : paySymbols[Math.floor(Math.random() * paySymbols.length)])
               : pick();
             const val = sym === "CRYSTAL" || sym === "UFO" ? (step + 1) * 50 : 0;
             return { symbol: sym, value: val, multiplier: step + 1, locked: false };
