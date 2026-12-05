@@ -159,6 +159,16 @@ export function createSound() {
       this.tone(880, 0.045, { type: "square", v: 0.14, to: 1320, at: 0.01 });
       this.noise(0.06, { v: 0.24, f: 2200, to: 900 });
     },
+    bonusJingle() {
+      if (!this.on) return;
+      const notes = [587.33, 783.99, 987.77, 1174.66, 987.77, 1318.51];
+      notes.forEach((f, i) => {
+        const at = i * 0.085;
+        this.tone(f, 0.24, { type: "triangle", v: 0.28, to: f * 1.01, at });
+        this.tone(f * 2, 0.14, { type: "sine", v: 0.11, at: at + 0.015 });
+      });
+      this.noise(0.28, { v: 0.14, f: 1800, to: 5200, at: 0.05 });
+    },
     spin() { this.noise(0.4, { v: 0.05, f: 2600, to: 900 }); },
     stop() { this.tone(120, 0.14, { type: "triangle", v: 0.22, to: 60 }); this.noise(0.05, { v: 0.06, f: 1500 }); },
     coin() { this.tone(1568, 0.16, { type: "square", v: 0.05 }); this.tone(2093, 0.26, { type: "square", v: 0.045, at: 0.07 }); },

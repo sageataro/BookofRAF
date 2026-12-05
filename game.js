@@ -252,6 +252,10 @@ function playBonusVocalsOnce(modeId) {
   if (lastBonusVocalMode === modeId) return;
   lastBonusVocalMode = modeId;
 
+  try {
+    const snd = window.__game?.sound || (typeof game !== "undefined" ? game?.sound : null);
+    snd?.bonusJingle?.();
+  } catch {}
   const chosen = bonusVocalFiles[Math.floor(Math.random() * bonusVocalFiles.length)];
   const src = new URL(encodeURI(chosen), window.location.href).href;
   const audio = new Audio(src);
