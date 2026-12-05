@@ -474,6 +474,10 @@ function pickNicuLine(list) {
         const winAmount=Number(event.totalWin ?? 0);
         if(winAmount>0) reaction.textContent=pickNicuLine(nicuWinLines);
         else if(!isStreet(stage.dataset.mode) && !/^(drive|collect|smen)/.test(stage.dataset.mode ?? '')) reaction.textContent=pickNicuLine(nicuNoWinLines);
+        if(event.modeId && event.modeId!=='base') {
+          counter.textContent=`${names[event.modeId] ?? event.modeId} · pas finalizat (${Number(event.totalWin ?? 0).toFixed(2)}×)`;
+          await wait(650);
+        }
       }
       if(event.type==='prize-resolved' && ['detour-tip','blat-run'].includes(event.prizeId)) bonusBurst('road',sound,30);
       if(event.type==='symbol-mutate' && event.symbols?.some(symbol=>['DETOUR','BLAT_RUN'].includes(symbol))) bonusBurst('possession',sound,16);
