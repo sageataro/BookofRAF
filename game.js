@@ -526,7 +526,7 @@ function pickNicuLine(list) {
       bonusFx.dataset.scene='';
       stage.dataset.mode='base';counter.textContent='Tură de noapte · 20 de linii';
       stage.dataset.mood=result.totalWin>0?'win':'idle';
-      reaction.textContent=result.totalWin>0?'':'Nimic de raportat. Cică.';
+      reaction.textContent=result.totalWin>0?pickNicuLine(nicuWinLines):pickNicuLine(nicuNoWinLines);
       if(auto) setTimeout(()=>{if(auto && !window.__game.busy) spinAtStation();},750);
     },
   },
