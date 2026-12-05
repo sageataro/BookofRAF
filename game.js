@@ -418,7 +418,7 @@ for (const el of document.querySelectorAll('#stage *')) {
       bonusFx.dataset.scene=effectForMode(activeMode)??'';
       if(isStreet(activeMode)) { dashboard.hidden=true; reaction.textContent='De gardă la miezul nopții'; }
       const symbols=pass.resolve?.board?.cells?.flat?.()??[];
-      if(symbols.some(cell=>cell.symbol==='UFO')) reaction.textContent='OZN pe radar!';
+      if(symbols.some(cell=>cell.symbol==='UFO')) {}
     },
     async event(event,{banner,sound,wait}) {
       if(event.type==='mode-enter') {
