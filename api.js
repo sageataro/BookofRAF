@@ -136,9 +136,30 @@ function buildStaticSpinResult(bet, opts = {}) {
   else if (roll < 0.43) winMult = 4.0;
 
   const pool = ["WITCH", "LUTON", "TOMATO", "UFO", "ROCK", "CAT", "E85", "RAF", "NICU", "POLICE", "CRYSTAL", "BOTTLE", "A", "K", "Q", "J"];
+  const payPool = pool.filter((sym) => sym !== "UFO" && sym !== "ROCK" && sym !== "CRYSTAL");
   const cells = Array.from({ length: 5 }, () =>
     Array.from({ length: 3 }, () => ({ symbol: pool[Math.floor(Math.random() * pool.length)], locked: false }))
   );
+
+  // Boost vertical/diagonal visibility on a portion of spins so directional wins are testable
+  const dirRoll = Math.random();
+  if (dirRoll < 0.14) {
+    const col = Math.floor(Math.random() * 5);
+    const sym = payPool[Math.floor(Math.random() * payPool.length)];
+    for (let r = 0; r < 3; r++) {
+      cells[col][r].symbol = r === 1 && Math.random() < 0.25 ? "RAF" : sym;
+    }
+  } else if (dirRoll < 0.28) {
+    const startCol = Math.floor(Math.random() * 3);
+    const up = Math.random() < 0.5;
+    const sym = payPool[Math.floor(Math.random() * payPool.length)];
+    const diagCoords = up
+      ? [[startCol, 2], [startCol + 1, 1], [startCol + 2, 0]]
+      : [[startCol, 0], [startCol + 1, 1], [startCol + 2, 2]];
+    diagCoords.forEach(([c, r], idx) => {
+      cells[c][r].symbol = idx === 1 && Math.random() < 0.25 ? "RAF" : sym;
+    });
+  }
 
   function scoreStaticLine(coords, boardCells) {
     const syms = coords.map(([c, r]) => boardCells[c]?.[r]?.symbol);
