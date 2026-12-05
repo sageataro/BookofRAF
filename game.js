@@ -241,9 +241,9 @@ function scenic(context,w,h) {
 }
 
 const bonusVocalFiles = [
-  "da ba da.m4a",
-  "iha.m4a",
-  "bueeeey.m4a"
+  "dabada.mp3",
+  "iha.mp3",
+  "bueeeey.mp3"
 ];
 let lastBonusVocalMode = null;
 
