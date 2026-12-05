@@ -37,10 +37,11 @@ export const createApi = function createApi({ base = new URL(document.currentScr
       if (sym === target || sym === "RAF") runLen += 1;
       else break;
     }
-    if (runLen < 3) return null;
+    if (runLen < 3 || Math.random() < 0.62) return null;
+    const mult = Number((0.4 * (runLen - 2)).toFixed(2));
     return {
-      win: { type: "win", cells: coords.slice(0, runLen), payAmount: 0.5 * (runLen - 2) },
-      mult: 0.5 * (runLen - 2)
+      win: { type: "win", cells: coords.slice(0, runLen), payAmount: mult },
+      mult
     };
   };
 
@@ -54,13 +55,13 @@ export const createApi = function createApi({ base = new URL(document.currentScr
     );
 
     const dirRoll = Math.random();
-    if (dirRoll < 0.22) {
+    if (dirRoll < 0.06) {
       const col = Math.floor(Math.random() * cols);
       const sym = paySymbols[Math.floor(Math.random() * paySymbols.length)];
       for (let r = 0; r < rows; r++) {
-        cells[col][r].symbol = r === 1 && Math.random() < 0.25 ? "RAF" : sym;
+        cells[col][r].symbol = r === 1 && Math.random() < 0.2 ? "RAF" : sym;
       }
-    } else if (dirRoll < 0.44) {
+    } else if (dirRoll < 0.12) {
       const startCol = Math.floor(Math.random() * 3);
       const up = Math.random() < 0.5;
       const sym = paySymbols[Math.floor(Math.random() * paySymbols.length)];
@@ -68,7 +69,7 @@ export const createApi = function createApi({ base = new URL(document.currentScr
         ? [[startCol, 2], [startCol + 1, 1], [startCol + 2, 0]]
         : [[startCol, 0], [startCol + 1, 1], [startCol + 2, 2]];
       diag.forEach(([c, r], idx) => {
-        cells[c][r].symbol = idx === 1 && Math.random() < 0.25 ? "RAF" : sym;
+        cells[c][r].symbol = idx === 1 && Math.random() < 0.2 ? "RAF" : sym;
       });
     }
 
