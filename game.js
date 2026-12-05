@@ -413,6 +413,15 @@ for (const el of document.querySelectorAll('#stage *')) {
       return true;
     },
     skipBoard:mode=>/^(drive|collect|smen)/.test(mode),
+    async beforeLand(pass,{grid,next,fresh,activeMode}) {
+      if(activeMode && activeMode!=='base' && !fresh && (pass.resolve?.iteration ?? 0)>0 && grid?.reels?.[0]?.mode==='idle') {
+        grid.start(2.4);
+        await new Promise(r=>setTimeout(r,220));
+        await grid.stop(next,140,pass.resolve?.stops);
+        return { skipDefault: true };
+      }
+      return null;
+    },
     afterLand(pass,{activeMode}) {
       stage.dataset.mode=activeMode;
       bonusFx.dataset.scene=effectForMode(activeMode)??'';
