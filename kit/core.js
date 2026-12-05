@@ -153,6 +153,34 @@ export function createSound() {
       src.connect(filt).connect(g).connect(c.destination);
       src.start(t);
     },
+    startMysteryBed() {
+      if (!this.on) return;
+      if (this._mysteryBedTimer) return;
+      const pulse = () => {
+        if (!this.on || !this._mysteryBedActive) {
+          this.stopMysteryBed();
+          return;
+        }
+        // Pad grav de mister + tensiune de mare win
+        this.tone(73.42, 1.35, { type: "sawtooth", v: 0.14, to: 69.3 });
+        this.tone(110, 1.35, { type: "triangle", v: 0.18, to: 116.54 });
+        // Shimmer / arpegiu scurt tip big-win tension
+        [440, 523.25, 659.25, 783.99, 659.25, 880].forEach((f, idx) => {
+          this.tone(f, 0.22, { type: "sine", v: 0.11, to: f * 1.008, at: idx * 0.18 });
+        });
+        this.noise(0.55, { v: 0.08, f: 950, to: 2100, at: 0.1 });
+        this._mysteryBedTimer = setTimeout(pulse, 1100);
+      };
+      this._mysteryBedActive = true;
+      pulse();
+    },
+    stopMysteryBed() {
+      this._mysteryBedActive = false;
+      if (this._mysteryBedTimer) {
+        clearTimeout(this._mysteryBedTimer);
+        this._mysteryBedTimer = null;
+      }
+    },
     pressSpin() {
       if (!this.on) return;
       this.tone(165, 0.075, { type: "triangle", v: 0.567, to: 390 });

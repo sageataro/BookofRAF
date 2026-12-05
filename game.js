@@ -1081,3 +1081,56 @@ window.addEventListener('pointerdown', () => {
     } catch {}
   }, { capture: true });
 })();
+
+(() => {
+  if (window.__mysteryBonusMeetupBedHooked) return;
+  window.__mysteryBonusMeetupBedHooked = true;
+  let inBonusBed = false;
+  let inMeetupBed = false;
+
+  const getSound = () => window.__game?.sound || (typeof game !== "undefined" ? game?.sound : null);
+  const syncBed = () => {
+    const snd = getSound();
+    if (!snd) return;
+    if (inBonusBed || inMeetupBed) {
+      snd.startMysteryBed?.();
+    } else {
+      snd.stopMysteryBed?.();
+    }
+  };
+
+  // Observam deschiderea / inchiderea #meetup (Intalnirea de la 02:30)
+  const watchMeetup = () => {
+    const meetup = document.querySelector("#meetup");
+    if (!meetup) return;
+    const checkMeetup = () => {
+      const visible = !meetup.hidden && getComputedStyle(meetup).display !== "none";
+      if (visible !== inMeetupBed) {
+        inMeetupBed = visible;
+        syncBed();
+      }
+    };
+    new MutationObserver(checkMeetup).observe(meetup, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
+    checkMeetup();
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", watchMeetup, { once: true });
+  } else {
+    watchMeetup();
+  }
+
+  // Ascultam intrarea / iesirea din modurile bonus pe stage
+  const stageEl = document.querySelector("#stage");
+  if (stageEl) {
+    const checkStageMode = () => {
+      const m = stageEl.dataset.mode || "base";
+      const bonusActive = m !== "base" && m !== "speciiFM" && m !== "specii-radio";
+      if (bonusActive !== inBonusBed) {
+        inBonusBed = bonusActive;
+        syncBed();
+      }
+    };
+    new MutationObserver(checkStageMode).observe(stageEl, { attributes: true, attributeFilter: ["data-mode"] });
+    checkStageMode();
+  }
+})();
