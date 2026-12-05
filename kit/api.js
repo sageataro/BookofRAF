@@ -5,6 +5,7 @@ export const createApi = function createApi({ base = new URL(document.currentScr
   let accessToken;
   let offlineMode = false;
   let offlineBalance = 10000;
+  let pendingSmen = null;
 
   const symbolIds = ["RAF", "UFO", "DRUNK", "WITCH", "ROCK", "TOMATO", "A", "K", "Q", "J", "LUTON", "POLICE", "CRYSTAL", "NICU"];
   const fallbackConfig = {
@@ -165,12 +166,35 @@ export const createApi = function createApi({ base = new URL(document.currentScr
 
       const bonusMult = Number(bonusRunningMult.toFixed(2));
       totalMult += bonusMult;
+      const triggerMeetup = Math.random() < 0.45;
+      if (triggerMeetup) {
+        bonusEvents.push({
+          type: "choice-requested",
+          id: "smen-meetup",
+          options: [
+            { id: "collect", label: "Încasează câștigul" },
+            { id: "accept", label: "Acceptă (50/50)" }
+          ]
+        });
+      }
       bonusEvents.push({ type: "mode-exit", modeId, totalWin: bonusMult });
       bonusEvents.push({ type: "bonus-resolve", total: bonusMult });
       rounds.push({
         mode: modeId,
         events: bonusEvents
       });
+
+      const totalWinAmount = Math.round(totalMult * stake);
+      offlineBalance = Math.max(0, offlineBalance - stake + totalWinAmount);
+
+      if (triggerMeetup) {
+        pendingSmen = { modeId, stake, baseWinAmount: totalWinAmount, bonusMult };
+        return {
+          balance: offlineBalance,
+          pendingChoice: true,
+          rounds
+        };
+      }
     }
 
     const totalWinAmount = Math.round(totalMult * stake);
@@ -189,6 +213,40 @@ export const createApi = function createApi({ base = new URL(document.currentScr
       }
       if (operation2 === "spin") {
         return makeOfflineSpin(body.bet, body);
+      }
+      if (operation2 === "choose") {
+        const chosenId = Array.isArray(body.optionIds) ? body.optionIds[0] : body.optionIds;
+        const ctxData = pendingSmen ?? { modeId: "possession", stake: 100, baseWinAmount: 200, bonusMult: 2 };
+        pendingSmen = null;
+        if (chosenId === "accept") {
+          const isCop = Math.random() < 0.5;
+          const roadOutcome = isCop ? "4" : "3";
+          const delta = isCop
+            ? -Math.round(ctxData.baseWinAmount * 0.25)
+            : Math.round(ctxData.baseWinAmount);
+          offlineBalance = Math.max(0, offlineBalance + delta);
+          return {
+            balance: offlineBalance,
+            totalWin: Math.max(0, ctxData.baseWinAmount + delta),
+            rounds: [{
+              mode: ctxData.modeId,
+              events: [
+                { type: "choice-resolved", id: "smen-meetup", optionId: chosenId },
+                { type: "state-update", namespace: "plugin-state", key: "roadOutcome", oldValue: "0", newValue: roadOutcome }
+              ]
+            }]
+          };
+        }
+        return {
+          balance: offlineBalance,
+          totalWin: ctxData.baseWinAmount,
+          rounds: [{
+            mode: ctxData.modeId,
+            events: [
+              { type: "choice-resolved", id: "smen-meetup", optionId: "collect" }
+            ]
+          }]
+        };
       }
       return { balance: offlineBalance, rounds: [] };
     }
