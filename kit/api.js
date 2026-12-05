@@ -93,7 +93,7 @@ export const createApi = function createApi({ base = new URL(document.currentScr
     }
 
     const scatterCount = cells.flat().filter((cell) => cell.symbol === "UFO").length;
-    const hasBonus = Boolean(buy) || scatterCount >= 3 || Math.random() < 0.18;
+    const hasBonus = Boolean(buy) || scatterCount >= 3 || Math.random() < 0.045;
 
     const baseEvents = [
       { type: "spin-start", modeId: "base", bet: stake },
