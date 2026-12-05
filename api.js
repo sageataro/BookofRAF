@@ -135,7 +135,8 @@ function buildStaticSpinResult(bet, opts = {}) {
   );
 
   function scoreStaticLine(coords, boardCells) {
-    const syms = coords.map(([c, r]) => boardCells[c][r].symbol);
+    const syms = coords.map(([c, r]) => boardCells[c]?.[r]?.symbol);
+    if (syms.some((sym) => !sym)) return null;
     const target = syms.find((sym) => sym !== "RAF") || "RAF";
     let runLen = 0;
     for (const sym of syms) {
@@ -151,9 +152,16 @@ function buildStaticSpinResult(bet, opts = {}) {
   }
 
   const staticLines = [];
-  for (let r = 0; r < 3; r++) staticLines.push([0, 1, 2, 3, 4].map((c) => [c, r]));
-  for (let c = 0; c < 5; c++) staticLines.push([0, 1, 2].map((r) => [c, r]));
-  staticLines.push([[0, 0], [1, 1], [2, 2]], [[0, 2], [1, 1], [2, 0]]);
+  for (let r = 0; r < 3; r++) {
+    staticLines.push([0, 1, 2, 3, 4].map((c) => [c, r]));
+  }
+  for (let c = 0; c < 5; c++) {
+    staticLines.push([0, 1, 2].map((r) => [c, r]));
+  }
+  for (let c = 0; c <= 2; c++) {
+    staticLines.push([[c, 0], [c + 1, 1], [c + 2, 2]]);
+    staticLines.push([[c, 2], [c + 1, 1], [c + 2, 0]]);
+  }
 
   const lineWins = [];
   for (const coords of staticLines) {
@@ -163,15 +171,6 @@ function buildStaticSpinResult(bet, opts = {}) {
       winMult += hit.mult;
     }
   }
-  const flatSyms = cells.flatMap((col) => col.map((c) => c.symbol));
-  const ufoCount = flatSyms.filter((sym) => sym === "UFO").length;
-  const rockCount = flatSyms.filter((sym) => sym === "ROCK").length;
-  const hasCombo = flatSyms.includes("RAF") && flatSyms.includes("CAT") && flatSyms.includes("CRYSTAL");
-
-  let triggeredMode = null;
-  if (ufoCount >= 3) triggeredMode = "close";
-  else if (rockCount >= 3) triggeredMode = "hold";
-  else if (hasCombo) triggeredMode = "blackout";
 
   const baseEvents = [
     {
