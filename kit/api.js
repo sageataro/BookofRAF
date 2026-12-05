@@ -26,7 +26,7 @@ export const createApi = function createApi({ base = new URL(document.currentScr
   };
 
   const bonusModes = ["close", "hold", "blackout", "possession"];
-  const paySymbols = symbolIds.filter((sym) => sym !== "RAF" && sym !== "UFO" && sym !== "POLICE" && sym !== "DRUNK");
+  const paySymbols = symbolIds.filter((sym) => !["RAF", "UFO", "POLICE", "DRUNK", "WITCH", "ROCK", "A", "K", "Q", "J"].includes(sym));
 
   const scoreLine = (coords, boardCells) => {
     const syms = coords.map(([c, r]) => boardCells[c]?.[r]?.symbol);
@@ -123,9 +123,9 @@ export const createApi = function createApi({ base = new URL(document.currentScr
         const remainingAfter = remainingBefore - 1;
         const bonusCells = Array.from({ length: cols }, () =>
           Array.from({ length: rows }, () => {
-            const sym = Math.random() < 0.35
-              ? (modeId === "hold" ? "CRYSTAL" : modeId === "blackout" ? "RAF" : paySymbols[Math.floor(Math.random() * paySymbols.length)])
-              : pick();
+            const sym = Math.random() < 0.45
+              ? (modeId === "hold" ? "CRYSTAL" : "RAF")
+              : (paySymbols.length ? paySymbols[Math.floor(Math.random() * paySymbols.length)] : "RAF");
             const val = sym === "CRYSTAL" || sym === "UFO" ? (step + 1) * 50 : 0;
             return { symbol: sym, value: val, multiplier: step + 1, locked: false };
           })
@@ -133,14 +133,14 @@ export const createApi = function createApi({ base = new URL(document.currentScr
 
         // Garantam cel putin o linie de 3+ simboluri pe fiecare rotire de bonus ca sa se vada clar pasul
         const targetRow = step % rows;
-        const featuredSym = paySymbols[(step + Math.floor(Math.random() * paySymbols.length)) % paySymbols.length];
+        const featuredSym = Math.random() < 0.5 ? "RAF" : (paySymbols.length ? paySymbols[(step + Math.floor(Math.random() * paySymbols.length)) % paySymbols.length] : "RAF");
         for (let c = 0; c < 3; c++) {
           bonusCells[c][targetRow].symbol = c === 1 && Math.random() < 0.35 ? "RAF" : featuredSym;
         }
 
         const spinLine = [0, 1, 2, 3, 4].map((c) => [c, targetRow]);
         const spinHit = scoreLine(spinLine, bonusCells);
-        const stepMult = Number(((spinHit ? spinHit.mult : 0.5) + 0.5 * (step + 1)).toFixed(2));
+        const stepMult = Number(((spinHit ? spinHit.mult : 0.25) + 0.25 * (step + 1)).toFixed(2));
         bonusRunningMult += stepMult;
 
         bonusEvents.push({ type: "spin-start", modeId, bet: stake });
