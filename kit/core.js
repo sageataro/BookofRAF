@@ -183,7 +183,11 @@ export function createSound() {
         this.tone(f, 0.46, { type: "sawtooth", v: 0.13, at: i * 0.08 });
         this.tone(f * 0.5, 0.42, { type: "triangle", v: 0.22, at: i * 0.08 });
       });
-    }
+    },
+    tick() { this.tone(2600, 0.035, { type: "square", v: 0.09 }); },
+    whoosh() { this.noise(0.95, { v: 0.28, f: 3200, to: 180 }); },
+  };
+}
 
 /** Talks to lib/server.mjs. `?debug` opens the player's debug panel; `?debug=<spec>` forces every
  * spin to that feature (server needs DEBUG_FEATURES=1). spin(bet, { debug }) forces one spin. */
