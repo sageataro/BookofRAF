@@ -1,3 +1,11 @@
+const isStaticRuntime = () =>
+  typeof location !== "undefined" && (
+    location.hostname.endsWith("github.io") ||
+    location.hostname === "localhost" ||
+    location.hostname === "127.0.0.1" ||
+    location.protocol === "file:"
+  );
+
 export const createApi = function createApi({ base = new URL(document.currentScript?.src ?? location.href).pathname.match(/^\/_revisions\/[^/]+(?:\/_working\/[a-f0-9]{64})?/)?.[0] ?? location.pathname.match(/^\/_revisions\/[^/]+(?:\/_working\/[a-f0-9]{64})?/)?.[0] ?? "", transport = (...args) => fetch(...args) } = {}) {
   const params = new URLSearchParams(location.search);
   const debug = params.get("debug") || void 0;
@@ -24,7 +32,7 @@ export const createApi = function createApi({ base = new URL(document.currentScr
     debugRequested: params.has("debug"),
     debugSpec: debug,
     async session() {
-      if (typeof location !== "undefined" && location.hostname.endsWith("github.io")) {
+      if (isStaticRuntime()) {
         id = STATIC_FALLBACK_SESSION.id;
         accessToken = STATIC_FALLBACK_SESSION.accessToken;
         return STATIC_FALLBACK_SESSION;
@@ -36,19 +44,13 @@ export const createApi = function createApi({ base = new URL(document.currentScr
       return session;
     },
     spin: async (bet, { buy, debug: once } = {}) => {
-      const isStaticHost = typeof location !== "undefined" && (
-        location.hostname.endsWith("github.io") ||
-        location.hostname === "localhost" ||
-        location.hostname === "127.0.0.1" ||
-        location.protocol === "file:"
-      );
-      if (isStaticHost) {
+      if (isStaticRuntime()) {
         return buildStaticSpinResult(bet, { buy, debug: once ?? debug });
       }
       return post("spin", { id, bet, buy, debug: once ?? debug });
     },
     choose: (optionIds) => {
-      if (typeof location !== "undefined" && location.hostname.endsWith("github.io")) {
+      if (isStaticRuntime()) {
         const extra = Math.round(1.5 * (STATIC_FALLBACK_SESSION.config?.defaultBet ?? 100));
         staticBalance += extra;
         return Promise.resolve({
