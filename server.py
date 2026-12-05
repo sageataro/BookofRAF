@@ -90,6 +90,25 @@ def build_session_payload():
     }
 
 
+def _score_line(coords, cells):
+    syms = [cells[c][r]["symbol"] for c, r in coords]
+    non_wild = [sym for sym in syms if sym != "RAF"]
+    target = non_wild[0] if non_wild else "RAF"
+    run_len = 0
+    for sym in syms:
+        if sym == target or sym == "RAF":
+            run_len += 1
+        else:
+            break
+    if run_len < 3:
+        return None
+    mult = PAY_MULT.get(target, 1) * (run_len - 2)
+    return {
+        "win": {"type": "win", "cells": [[c, r] for c, r in coords[:run_len]], "payAmount": mult},
+        "mult": mult,
+    }
+
+
 def evaluate_board(cells):
     # cells[col][row] -> 5 coloane x 3 rânduri
     cols = len(cells)
@@ -97,21 +116,23 @@ def evaluate_board(cells):
     wins = []
     total_mult = 0.0
 
+    lines = []
     for r in range(rows):
-        first = cells[0][r]["symbol"]
-        run_len = 1
-        for c in range(1, cols):
-            sym = cells[c][r]["symbol"]
-            if sym == first or sym == "RAF" or first == "RAF":
-                run_len += 1
-            else:
-                break
-        if run_len >= 3:
-            base_sym = first if first != "RAF" else cells[1][r]["symbol"]
-            mult = PAY_MULT.get(base_sym, 1) * (run_len - 2)
-            line_cells = [[c, r] for c in range(run_len)]
-            wins.append({"type": "win", "cells": line_cells, "payAmount": mult})
-            total_mult += mult
+        lines.append([(c, r) for c in range(cols)])
+
+    for c in range(cols):
+        lines.append([(c, r) for r in range(rows)])
+
+    if cols >= 3 and rows >= 3:
+        diag_down = [(i, i) for i in range(min(cols, rows))]
+        diag_up = [(i, rows - 1 - i) for i in range(min(cols, rows))]
+        lines.extend([diag_down, diag_up])
+
+    for coords in lines:
+        scored = _score_line(coords, cells)
+        if scored:
+            wins.append(scored["win"])
+            total_mult += scored["mult"]
 
     return wins, total_mult
 

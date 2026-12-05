@@ -133,6 +133,36 @@ function buildStaticSpinResult(bet, opts = {}) {
   const cells = Array.from({ length: 5 }, () =>
     Array.from({ length: 3 }, () => ({ symbol: pool[Math.floor(Math.random() * pool.length)], locked: false }))
   );
+
+  function scoreStaticLine(coords, boardCells) {
+    const syms = coords.map(([c, r]) => boardCells[c][r].symbol);
+    const target = syms.find((sym) => sym !== "RAF") || "RAF";
+    let runLen = 0;
+    for (const sym of syms) {
+      if (sym === target || sym === "RAF") runLen += 1;
+      else break;
+    }
+    if (runLen < 3) return null;
+    const lineMult = 0.5 * (runLen - 2);
+    return {
+      win: { type: "win", cells: coords.slice(0, runLen), payAmount: lineMult },
+      mult: lineMult,
+    };
+  }
+
+  const staticLines = [];
+  for (let r = 0; r < 3; r++) staticLines.push([0, 1, 2, 3, 4].map((c) => [c, r]));
+  for (let c = 0; c < 5; c++) staticLines.push([0, 1, 2].map((r) => [c, r]));
+  staticLines.push([[0, 0], [1, 1], [2, 2]], [[0, 2], [1, 1], [2, 0]]);
+
+  const lineWins = [];
+  for (const coords of staticLines) {
+    const hit = scoreStaticLine(coords, cells);
+    if (hit) {
+      lineWins.push(hit.win);
+      winMult += hit.mult;
+    }
+  }
   const flatSyms = cells.flatMap((col) => col.map((c) => c.symbol));
   const ufoCount = flatSyms.filter((sym) => sym === "UFO").length;
   const rockCount = flatSyms.filter((sym) => sym === "ROCK").length;
@@ -150,6 +180,7 @@ function buildStaticSpinResult(bet, opts = {}) {
       stops: Array.from({ length: 5 }, () => Math.floor(Math.random() * 20)),
       board: { width: 5, height: 3, cells },
     },
+    ...lineWins,
   ];
   if (hasCombo) {
     baseEvents.push({ type: "symbol-mutate", symbols: ["BLAT_RUN"] });
