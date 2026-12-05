@@ -37,7 +37,7 @@ export const createApi = function createApi({ base = new URL(document.currentScr
     },
     spin: (bet, { buy, debug: once } = {}) => {
       if (typeof location !== "undefined" && location.hostname.endsWith("github.io")) {
-        return Promise.resolve(buildStaticSpinResult(bet));
+        return Promise.resolve(buildStaticSpinResult(bet, opts));
       }
       return post("spin", { id, bet, buy, debug: once ?? debug });
     },
