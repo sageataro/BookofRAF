@@ -35,9 +35,15 @@ export const createApi = function createApi({ base = new URL(document.currentScr
       accessToken = session.accessToken;
       return session;
     },
-    spin: (bet, { buy, debug: once } = {}) => {
-      if (typeof location !== "undefined" && location.hostname.endsWith("github.io")) {
-        return Promise.resolve(buildStaticSpinResult(bet, opts));
+    spin: async (bet, { buy, debug: once } = {}) => {
+      const isStaticHost = typeof location !== "undefined" && (
+        location.hostname.endsWith("github.io") ||
+        location.hostname === "localhost" ||
+        location.hostname === "127.0.0.1" ||
+        location.protocol === "file:"
+      );
+      if (isStaticHost) {
+        return buildStaticSpinResult(bet, { buy, debug: once ?? debug });
       }
       return post("spin", { id, bet, buy, debug: once ?? debug });
     },
