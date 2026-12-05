@@ -418,7 +418,7 @@ for (const el of document.querySelectorAll('#stage *')) {
       bonusFx.dataset.scene=effectForMode(activeMode)??'';
       if(isStreet(activeMode)) { dashboard.hidden=true; reaction.textContent='De gardă la miezul nopții'; }
       const symbols=pass.resolve?.board?.cells?.flat?.()??[];
-      if(symbols.some(cell=>cell.symbol==='UFO')) reaction.textContent='Ăla era câinele?!';
+      if(symbols.some(cell=>cell.symbol==='UFO')) 
     },
     async event(event,{banner,sound,wait}) {
       if(event.type==='mode-enter') {
@@ -428,7 +428,7 @@ for (const el of document.querySelectorAll('#stage *')) {
         if(effect) bonusBurst(effect,sound,38);
         counter.textContent=names[event.modeId]??'';
         if(event.modeId.startsWith('possession')) { stage.classList.add('shake'); sound.noise(.65,{f:140,v:.18}); reaction.textContent='Mâinile mele nu-s pe volan!'; stage.dataset.mood='panic'; setTimeout(()=>stage.classList.remove('shake'),700); }
-        if(event.modeId==='close') {reaction.textContent='Ăla era câinele?!';stage.dataset.mood='alien';}
+        if(event.modeId==='close') {stage.dataset.mood='alien';}
         if(event.modeId==='blackout') reaction.textContent='Nicu a pierdut semnalul';
         if(isStreet(event.modeId)||/^(drive|collect|smen)/.test(event.modeId)) return true;
       }
