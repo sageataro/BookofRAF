@@ -11,14 +11,11 @@ export const createApi = function createApi({ base = new URL(document.currentScr
     name: "BOOK OF RAF",
     bets: [20, 40, 60, 100, 200, 500, 1000, 2000, 5000, 10000],
     modes: [
-      {
-        id: "base",
-        cols: 5,
-        rows: 3,
-        symbols: symbolIds,
-        accumulators: [],
-        presentationReels: { anchor: 0, reels: [] }
-      }
+      { id: "base", cols: 5, rows: 3, symbols: symbolIds, accumulators: [], presentationReels: { anchor: 0, reels: [] } },
+      { id: "close", cols: 5, rows: 3, symbols: symbolIds, accumulators: [], presentationReels: { anchor: 0, reels: [] } },
+      { id: "hold", cols: 5, rows: 3, symbols: symbolIds, accumulators: [], presentationReels: { anchor: 0, reels: [] } },
+      { id: "blackout", cols: 5, rows: 3, symbols: symbolIds, accumulators: [], presentationReels: { anchor: 0, reels: [] } },
+      { id: "possession", cols: 5, rows: 3, symbols: symbolIds, accumulators: [], presentationReels: { anchor: 0, reels: [] } }
     ],
     featureBuys: [],
     symbols: symbolIds.map((symId) => ({
@@ -27,35 +24,111 @@ export const createApi = function createApi({ base = new URL(document.currentScr
     }))
   };
 
-  const makeOfflineSpin = (bet = 100) => {
+  const bonusModes = ["close", "hold", "blackout", "possession"];
+  const paySymbols = symbolIds.filter((sym) => sym !== "RAF" && sym !== "UFO");
+
+  const scoreLine = (coords, boardCells) => {
+    const syms = coords.map(([c, r]) => boardCells[c]?.[r]?.symbol);
+    if (syms.some((sym) => !sym)) return null;
+    const target = syms.find((sym) => sym !== "RAF") || "RAF";
+    let runLen = 0;
+    for (const sym of syms) {
+      if (sym === target || sym === "RAF") runLen += 1;
+      else break;
+    }
+    if (runLen < 3) return null;
+    return {
+      win: { type: "win", cells: coords.slice(0, runLen), payAmount: 0.5 * (runLen - 2) },
+      mult: 0.5 * (runLen - 2)
+    };
+  };
+
+  const makeOfflineSpin = (bet = 100, { buy } = {}) => {
     const stake = Math.max(1, Number(bet) || 100);
     const cols = 5, rows = 3;
-    const pool = symbolIds;
-    const pick = () => pool[Math.floor(Math.random() * pool.length)];
+    const pick = () => symbolIds[Math.floor(Math.random() * symbolIds.length)];
     const cells = Array.from({ length: cols }, () =>
       Array.from({ length: rows }, () => ({ symbol: pick(), value: 0, multiplier: 1, locked: false }))
     );
-    const winMult = Math.random() < 0.35 ? [0.5, 1, 1.5, 2, 5][Math.floor(Math.random() * 5)] : 0;
-    const payAmount = winMult;
-    const totalWin = Math.round(payAmount * stake);
-    offlineBalance = Math.max(0, offlineBalance - stake + totalWin);
-    const events = [
+
+    const dirRoll = Math.random();
+    if (dirRoll < 0.22) {
+      const col = Math.floor(Math.random() * cols);
+      const sym = paySymbols[Math.floor(Math.random() * paySymbols.length)];
+      for (let r = 0; r < rows; r++) {
+        cells[col][r].symbol = r === 1 && Math.random() < 0.25 ? "RAF" : sym;
+      }
+    } else if (dirRoll < 0.44) {
+      const startCol = Math.floor(Math.random() * 3);
+      const up = Math.random() < 0.5;
+      const sym = paySymbols[Math.floor(Math.random() * paySymbols.length)];
+      const diag = up
+        ? [[startCol, 2], [startCol + 1, 1], [startCol + 2, 0]]
+        : [[startCol, 0], [startCol + 1, 1], [startCol + 2, 2]];
+      diag.forEach(([c, r], idx) => {
+        cells[c][r].symbol = idx === 1 && Math.random() < 0.25 ? "RAF" : sym;
+      });
+    }
+
+    const lines = [];
+    for (let r = 0; r < rows; r++) lines.push([0, 1, 2, 3, 4].map((c) => [c, r]));
+    for (let c = 0; c < cols; c++) lines.push([0, 1, 2].map((r) => [c, r]));
+    for (let c = 0; c <= 2; c++) {
+      lines.push([[c, 0], [c + 1, 1], [c + 2, 2]]);
+      lines.push([[c, 2], [c + 1, 1], [c + 2, 0]]);
+    }
+
+    const winEvents = [];
+    let baseMult = 0;
+    for (const coords of lines) {
+      const hit = scoreLine(coords, cells);
+      if (hit) {
+        winEvents.push(hit.win);
+        baseMult += hit.mult;
+      }
+    }
+
+    const scatterCount = cells.flat().filter((cell) => cell.symbol === "UFO").length;
+    const hasBonus = Boolean(buy) || scatterCount >= 3 || Math.random() < 0.18;
+
+    const baseEvents = [
       { type: "spin-start", modeId: "base", bet: stake },
       {
         type: "board-resolve",
         modeId: "base",
         iteration: 0,
-        stops: [0, 0, 0, 0, 0],
+        stops: Array.from({ length: cols }, () => Math.floor(Math.random() * 20)),
         board: { width: cols, height: rows, cols, rows, cells }
-      }
+      },
+      ...winEvents,
+      { type: "spin-settle", modeId: "base", totalWin: baseMult }
     ];
-    if (payAmount > 0) {
-      events.push({ type: "win", cells: [[0, 1], [1, 1], [2, 1]], payAmount });
+
+    const rounds = [{ mode: "base", events: baseEvents }];
+    let totalMult = baseMult;
+
+    if (hasBonus) {
+      const modeId = typeof buy === "string" && bonusModes.includes(buy)
+        ? buy
+        : bonusModes[Math.floor(Math.random() * bonusModes.length)];
+      const bonusMult = 2 + Math.floor(Math.random() * 5);
+      totalMult += bonusMult;
+      rounds.push({
+        mode: modeId,
+        events: [
+          { type: "mode-enter", modeId, spins: 3 },
+          { type: "mode-exit", modeId, totalWin: bonusMult },
+          { type: "bonus-resolve", total: bonusMult }
+        ]
+      });
     }
-    events.push({ type: "spin-settle", modeId: "base", totalWin: payAmount });
+
+    const totalWinAmount = Math.round(totalMult * stake);
+    offlineBalance = Math.max(0, offlineBalance - stake + totalWinAmount);
+
     return {
       balance: offlineBalance,
-      rounds: [{ mode: "base", events }]
+      rounds
     };
   };
 
@@ -65,7 +138,7 @@ export const createApi = function createApi({ base = new URL(document.currentScr
         return { id: "static-session", balance: offlineBalance, config: fallbackConfig };
       }
       if (operation2 === "spin") {
-        return makeOfflineSpin(body.bet);
+        return makeOfflineSpin(body.bet, body);
       }
       return { balance: offlineBalance, rounds: [] };
     }
@@ -82,7 +155,7 @@ export const createApi = function createApi({ base = new URL(document.currentScr
         offlineMode = true;
         return { id: "static-session", balance: offlineBalance, config: fallbackConfig };
       }
-      return makeOfflineSpin(body.bet);
+      return makeOfflineSpin(body.bet, body);
     }
     const text = await response.text();
     let data2;
