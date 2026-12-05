@@ -445,22 +445,27 @@ export async function startPlayer(options = {}) {
   }
 
   async function playResult(result) {
-    for (const round of result.rounds) await playCall(round);
-    if (result.pendingChoice) {
-      const optionIds = await chooseOverlay(result.rounds.flatMap((r) => r.events).filter((e) => e.type === "choice-requested").at(-1));
-      return playResult(await api.choose(optionIds));
+    try {
+      for (const round of result.rounds) await playCall(round);
+      if (result.pendingChoice) {
+        const optionIds = await chooseOverlay(result.rounds.flatMap((r) => r.events).filter((e) => e.type === "choice-requested").at(-1));
+        return await playResult(await api.choose(optionIds));
+      }
+      activeMode = base.id; refreshHud();
+      if (result.totalWin >= bar.bet * 20) { sound.fanfare(); await banner([[result.totalWin >= bar.bet * 60 ? "MEGA CÂȘTIG" : "CÂȘTIG MARE", 70], [money(result.totalWin), 46]], { hold: 1300 }); }
+      await hooks.afterRound?.(result, ctx);
+      const apiTotalWin = Number(result?.totalWin);
+      const roundWin = Number.isFinite(apiTotalWin) && apiTotalWin > 0
+        ? apiTotalWin
+        : (Number.isFinite(Number(shownWin)) && Number(shownWin) > 0 ? Number(shownWin) : 0);
+      shownWin = roundWin;
+      bar.setWin(roundWin);
+      balance = Number.isFinite(Number(result?.balance)) ? Number(result.balance) : balance; bar.setBalance(balance);
+    } catch (err) {
+      console.error("playResult error:", err);
+    } finally {
+      busy = false; bar.setBusy(false);
     }
-    activeMode = base.id; refreshHud();
-    if (result.totalWin >= bar.bet * 20) { sound.fanfare(); await banner([[result.totalWin >= bar.bet * 60 ? "MEGA CÂȘTIG" : "CÂȘTIG MARE", 70], [money(result.totalWin), 46]], { hold: 1300 }); }
-    await hooks.afterRound?.(result, ctx);
-    const apiTotalWin = Number(result?.totalWin);
-    const roundWin = Number.isFinite(apiTotalWin) && apiTotalWin > 0
-      ? apiTotalWin
-      : (Number.isFinite(Number(shownWin)) && Number(shownWin) > 0 ? Number(shownWin) : 0);
-    shownWin = roundWin;
-    bar.setWin(roundWin);
-    balance = Number.isFinite(Number(result?.balance)) ? Number(result.balance) : balance; bar.setBalance(balance);
-    busy = false; bar.setBusy(false);
   }
 
   /** Player choice: one button per option; resolves with the chosen option ids. */
