@@ -155,37 +155,37 @@ export function createSound() {
     },
     pressSpin() {
       if (!this.on) return;
-      this.tone(165, 0.075, { type: "triangle", v: 0.42, to: 390 });
-      this.tone(880, 0.045, { type: "square", v: 0.14, to: 1320, at: 0.01 });
-      this.noise(0.06, { v: 0.24, f: 2200, to: 900 });
+      this.tone(165, 0.075, { type: "triangle", v: 0.567, to: 390 });
+      this.tone(880, 0.045, { type: "square", v: 0.189, to: 1320, at: 0.01 });
+      this.noise(0.06, { v: 0.324, f: 2200, to: 900 });
     },
     bonusJingle() {
       if (!this.on) return;
       const notes = [587.33, 783.99, 987.77, 1174.66, 987.77, 1318.51];
       notes.forEach((f, i) => {
         const at = i * 0.085;
-        this.tone(f, 0.24, { type: "triangle", v: 0.28, to: f * 1.01, at });
-        this.tone(f * 2, 0.14, { type: "sine", v: 0.11, at: at + 0.015 });
+        this.tone(f, 0.24, { type: "triangle", v: 0.378, to: f * 1.01, at });
+        this.tone(f * 2, 0.14, { type: "sine", v: 0.149, at: at + 0.015 });
       });
-      this.noise(0.28, { v: 0.14, f: 1800, to: 5200, at: 0.05 });
+      this.noise(0.28, { v: 0.189, f: 1800, to: 5200, at: 0.05 });
     },
-    spin() { this.noise(0.4, { v: 0.05, f: 2600, to: 900 }); },
-    stop() { this.tone(120, 0.14, { type: "triangle", v: 0.22, to: 60 }); this.noise(0.05, { v: 0.06, f: 1500 }); },
-    coin() { this.tone(1568, 0.16, { type: "square", v: 0.05 }); this.tone(2093, 0.26, { type: "square", v: 0.045, at: 0.07 }); },
-    thump() { this.tone(80, 0.18, { v: 0.35, to: 45 }); },
-    pop() { this.tone(660, 0.08, { type: "triangle", v: 0.12, to: 220 }); this.noise(0.08, { v: 0.05, f: 2400 }); },
-    morph() { this.tone(440, 0.25, { type: "sine", v: 0.08, to: 880 }); },
-    win() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.28, { type: "triangle", v: 0.1, at: i * 0.09 })); },
+    spin() { this.noise(0.4, { v: 0.068, f: 2600, to: 900 }); },
+    stop() { this.tone(120, 0.14, { type: "triangle", v: 0.297, to: 60 }); this.noise(0.05, { v: 0.081, f: 1500 }); },
+    coin() { this.tone(1568, 0.16, { type: "square", v: 0.068 }); this.tone(2093, 0.26, { type: "square", v: 0.061, at: 0.07 }); },
+    thump() { this.tone(80, 0.18, { v: 0.472, to: 45 }); },
+    pop() { this.tone(660, 0.08, { type: "triangle", v: 0.162, to: 220 }); this.noise(0.08, { v: 0.068, f: 2400 }); },
+    morph() { this.tone(440, 0.25, { type: "sine", v: 0.108, to: 880 }); },
+    win() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.28, { type: "triangle", v: 0.135, at: i * 0.09 })); },
     fanfare() {
-      this.tone(98, 0.35, { type: "triangle", v: 0.36, to: 196 });
-      this.noise(0.45, { v: 0.2, f: 1200, to: 4800 });
+      this.tone(98, 0.35, { type: "triangle", v: 0.486, to: 196 });
+      this.noise(0.45, { v: 0.27, f: 1200, to: 4800 });
       [392, 523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093].forEach((f, i) => {
-        this.tone(f, 0.46, { type: "sawtooth", v: 0.13, at: i * 0.08 });
-        this.tone(f * 0.5, 0.42, { type: "triangle", v: 0.22, at: i * 0.08 });
+        this.tone(f, 0.46, { type: "sawtooth", v: 0.176, at: i * 0.08 });
+        this.tone(f * 0.5, 0.42, { type: "triangle", v: 0.297, at: i * 0.08 });
       });
     },
-    tick() { this.tone(2600, 0.035, { type: "square", v: 0.09 }); },
-    whoosh() { this.noise(0.95, { v: 0.28, f: 3200, to: 180 }); },
+    tick() { this.tone(2600, 0.035, { type: "square", v: 0.121 }); },
+    whoosh() { this.noise(0.95, { v: 0.378, f: 3200, to: 180 }); },
   };
 }
 
