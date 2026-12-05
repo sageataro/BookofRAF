@@ -111,15 +111,56 @@ export const createApi = function createApi({ base = new URL(document.currentScr
       const modeId = typeof buy === "string" && bonusModes.includes(buy)
         ? buy
         : bonusModes[Math.floor(Math.random() * bonusModes.length)];
-      const bonusMult = 2 + Math.floor(Math.random() * 5);
+      const totalBonusSpins = 3;
+      const bonusEvents = [{ type: "mode-enter", modeId, spins: totalBonusSpins }];
+      let bonusRunningMult = 0;
+
+      for (let step = 0; step < totalBonusSpins; step++) {
+        const remainingBefore = totalBonusSpins - step;
+        const remainingAfter = remainingBefore - 1;
+        const bonusCells = Array.from({ length: cols }, () =>
+          Array.from({ length: rows }, () => {
+            const sym = Math.random() < 0.35
+              ? (modeId === "hold" ? "CRYSTAL" : modeId === "blackout" ? "RAF" : "UFO")
+              : pick();
+            const val = sym === "CRYSTAL" || sym === "UFO" ? (step + 1) * 50 : 0;
+            return { symbol: sym, value: val, multiplier: step + 1, locked: sym === "CRYSTAL" && modeId === "hold" };
+          })
+        );
+
+        const spinLine = [0, 1, 2, 3, 4].map((c) => [c, step % rows]);
+        const spinHit = scoreLine(spinLine, bonusCells);
+        const stepMult = spinHit ? spinHit.mult + 0.5 * (step + 1) : 0.5 * (step + 1);
+        bonusRunningMult += stepMult;
+
+        bonusEvents.push({ type: "spin-start", modeId, bet: stake });
+        bonusEvents.push({
+          type: "state-update",
+          namespace: "spin-counter",
+          key: modeId,
+          oldValue: remainingBefore,
+          newValue: remainingAfter
+        });
+        bonusEvents.push({
+          type: "board-resolve",
+          modeId,
+          iteration: step,
+          stops: Array.from({ length: cols }, () => Math.floor(Math.random() * 20)),
+          board: { width: cols, height: rows, cols, rows, cells: bonusCells }
+        });
+        if (spinHit) {
+          bonusEvents.push(spinHit.win);
+        }
+        bonusEvents.push({ type: "spin-settle", modeId, totalWin: stepMult });
+      }
+
+      const bonusMult = Number(bonusRunningMult.toFixed(2));
       totalMult += bonusMult;
+      bonusEvents.push({ type: "mode-exit", modeId, totalWin: bonusMult });
+      bonusEvents.push({ type: "bonus-resolve", total: bonusMult });
       rounds.push({
         mode: modeId,
-        events: [
-          { type: "mode-enter", modeId, spins: 3 },
-          { type: "mode-exit", modeId, totalWin: bonusMult },
-          { type: "bonus-resolve", total: bonusMult }
-        ]
+        events: bonusEvents
       });
     }
 
