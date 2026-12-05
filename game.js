@@ -429,8 +429,29 @@ for (const el of document.querySelectorAll('#stage *')) {
       const symbols=pass.resolve?.board?.cells?.flat?.()??[];
       if(symbols.some(cell=>cell.symbol==='UFO')) {}
     },
+const bonusVocalFiles = [
+  "da ba da.m4a",
+  "iha.m4a",
+  "bueeeey.m4a"
+];
+let lastBonusVocalMode = null;
+
+function playBonusVocalsOnce(modeId) {
+  if (!modeId || modeId === 'base' || modeId === 'specii-radio') return;
+  if (lastBonusVocalMode === modeId) return;
+  lastBonusVocalMode = modeId;
+  if (typeof playing !== 'undefined' && playing === false) return;
+  if (game?.sound && game.sound.on === false) return;
+
+  const chosen = bonusVocalFiles[Math.floor(Math.random() * bonusVocalFiles.length)];
+  const audio = new Audio(encodeURI(chosen));
+  audio.volume = 0.9;
+  audio.play().catch(() => {});
+}
+
     async event(event,{banner,sound,wait}) {
       if(event.type==='mode-enter') {
+        playBonusVocalsOnce(event.modeId);
         stage.dataset.mode=event.modeId;
         const effect=effectForMode(event.modeId);
         bonusFx.dataset.scene=effect??'';
