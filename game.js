@@ -251,7 +251,6 @@ function playBonusVocalsOnce(modeId) {
   if (!modeId || modeId === 'base' || modeId === 'specii-radio') return;
   if (lastBonusVocalMode === modeId) return;
   lastBonusVocalMode = modeId;
-  if (typeof playing !== 'undefined' && playing === false) return;
   if (game?.sound && game.sound.on === false) return;
 
   const chosen = bonusVocalFiles[Math.floor(Math.random() * bonusVocalFiles.length)];
@@ -1044,3 +1043,13 @@ if (typeof e85Art !== "undefined" && e85Art && typeof tex !== "undefined" && tex
     e85Art.addEventListener("load", refreshE85, { once: true });
   }
 }
+
+
+window.addEventListener('pointerdown', () => {
+  try {
+    if (game?.sound) {
+      game.sound.on = true;
+      game.sound.ensure?.();
+    }
+  } catch {}
+}, { passive: true });
