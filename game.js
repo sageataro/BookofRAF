@@ -251,12 +251,13 @@ function playBonusVocalsOnce(modeId) {
   if (!modeId || modeId === 'base' || modeId === 'specii-radio') return;
   if (lastBonusVocalMode === modeId) return;
   lastBonusVocalMode = modeId;
-  if (game?.sound && game.sound.on === false) return;
 
   const chosen = bonusVocalFiles[Math.floor(Math.random() * bonusVocalFiles.length)];
-  const audio = new Audio(encodeURI(chosen));
-  audio.volume = 0.9;
-  audio.play().catch(() => {});
+  const src = new URL(encodeURI(chosen), window.location.href).href;
+  const audio = new Audio(src);
+  audio.preload = 'auto';
+  audio.volume = 1;
+  audio.play().catch((err) => console.warn('[bonus-vocal] play failed:', src, err));
 }
 
 const game = await startPlayer({
@@ -556,6 +557,7 @@ function pickNicuLine(list) {
       return false;
     },
     afterRound(result) {
+      lastBonusVocalMode = null;
       bonusFx.dataset.scene='';
       stage.dataset.mode='base';counter.textContent='Tură de noapte · 20 de linii';
       stage.dataset.mood=result.totalWin>0?'win':'idle';
