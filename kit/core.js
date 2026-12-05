@@ -166,11 +166,14 @@ export function createSound() {
     pop() { this.tone(660, 0.08, { type: "triangle", v: 0.12, to: 220 }); this.noise(0.08, { v: 0.05, f: 2400 }); },
     morph() { this.tone(440, 0.25, { type: "sine", v: 0.08, to: 880 }); },
     win() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.28, { type: "triangle", v: 0.1, at: i * 0.09 })); },
-    fanfare() { [392, 523, 659, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, 0.4, { type: "square", v: 0.05, at: i * 0.11 })); },
-    tick() { this.tone(2600, 0.03, { type: "square", v: 0.025 }); },
-    whoosh() { this.noise(0.9, { v: 0.12, f: 3000, to: 200 }); },
-  };
-}
+    fanfare() {
+      this.tone(98, 0.35, { type: "triangle", v: 0.36, to: 196 });
+      this.noise(0.45, { v: 0.2, f: 1200, to: 4800 });
+      [392, 523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093].forEach((f, i) => {
+        this.tone(f, 0.46, { type: "sawtooth", v: 0.13, at: i * 0.08 });
+        this.tone(f * 0.5, 0.42, { type: "triangle", v: 0.22, at: i * 0.08 });
+      });
+    }
 
 /** Talks to lib/server.mjs. `?debug` opens the player's debug panel; `?debug=<spec>` forces every
  * spin to that feature (server needs DEBUG_FEATURES=1). spin(bet, { debug }) forces one spin. */
