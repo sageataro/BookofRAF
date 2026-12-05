@@ -1055,3 +1055,24 @@ window.addEventListener('pointerdown', () => {
     }
   } catch {}
 }, { passive: true });
+
+(() => {
+  if (window.__spinPressSoundHooked) return;
+  window.__spinPressSoundHooked = true;
+  const isSpinButton = (el) => {
+    if (!el || !el.closest) return false;
+    const hit = el.closest("button, [role='button'], .spin-btn, #spin, [data-spin]");
+    if (!hit) return false;
+    if (hit.id === "spin" || hit.classList?.contains("spin-btn") || hit.hasAttribute("data-spin")) return true;
+    const txt = (hit.textContent || "").trim().toLowerCase();
+    const aria = (hit.getAttribute("aria-label") || "").trim().toLowerCase();
+    return txt === "spin" || aria.includes("spin");
+  };
+  document.addEventListener("pointerdown", (e) => {
+    if (!isSpinButton(e.target)) return;
+    try {
+      const snd = window.__game?.sound || (typeof game !== "undefined" ? game?.sound : null);
+      snd?.pressSpin?.();
+    } catch {}
+  }, { capture: true });
+})();

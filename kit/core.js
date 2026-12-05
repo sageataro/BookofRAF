@@ -153,6 +153,12 @@ export function createSound() {
       src.connect(filt).connect(g).connect(c.destination);
       src.start(t);
     },
+    pressSpin() {
+      if (!this.on) return;
+      this.tone(165, 0.075, { type: "triangle", v: 0.42, to: 390 });
+      this.tone(880, 0.045, { type: "square", v: 0.14, to: 1320, at: 0.01 });
+      this.noise(0.06, { v: 0.24, f: 2200, to: 900 });
+    },
     spin() { this.noise(0.4, { v: 0.05, f: 2600, to: 900 }); },
     stop() { this.tone(120, 0.14, { type: "triangle", v: 0.22, to: 60 }); this.noise(0.05, { v: 0.06, f: 1500 }); },
     coin() { this.tone(1568, 0.16, { type: "square", v: 0.05 }); this.tone(2093, 0.26, { type: "square", v: 0.045, at: 0.07 }); },
