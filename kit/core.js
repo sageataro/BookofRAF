@@ -187,6 +187,41 @@ export function createSound() {
       this.tone(880, 0.045, { type: "square", v: 0.189, to: 1320, at: 0.01 });
       this.noise(0.06, { v: 0.324, f: 2200, to: 900 });
     },
+    bonusModeSfx(modeId = "") {
+      if (!this.on) return;
+      const id = String(modeId || "").toLowerCase();
+      if (id.includes("possession")) {
+        // Pulsație joasă tensionată + sweep metalic
+        this.tone(82.41, 0.45, { type: "sawtooth", v: 0.36, to: 55 });
+        this.tone(311.13, 0.32, { type: "square", v: 0.2, to: 155.56, at: 0.05 });
+        this.noise(0.4, { v: 0.26, f: 700, to: 2600 });
+        return;
+      }
+      if (id.includes("close") || id.includes("ufo") || id.includes("alien")) {
+        // Glissando SF / mister cosmic
+        this.tone(440, 0.55, { type: "sine", v: 0.28, to: 1174.66 });
+        this.tone(659.25, 0.48, { type: "triangle", v: 0.22, to: 1567.98, at: 0.08 });
+        this.noise(0.35, { v: 0.16, f: 2200, to: 5400, at: 0.06 });
+        return;
+      }
+      if (id.includes("blackout")) {
+        // Cădere bruscă de curent + buzz scurt
+        this.tone(220, 0.35, { type: "sawtooth", v: 0.32, to: 48 });
+        this.noise(0.32, { v: 0.28, f: 3200, to: 350 });
+        return;
+      }
+      if (id.includes("drive") || id.includes("bora") || id.includes("smen")) {
+        // Motor / rev rapid + punch
+        this.tone(92.5, 0.38, { type: "sawtooth", v: 0.34, to: 246.94 });
+        this.tone(185, 0.25, { type: "triangle", v: 0.28, to: 369.99, at: 0.08 });
+        this.noise(0.26, { v: 0.22, f: 1100, to: 3400 });
+        return;
+      }
+      // Fallback distinct pentru alte bonusuri
+      [493.88, 659.25, 880, 1244.51].forEach((f, i) => {
+        this.tone(f, 0.28, { type: "triangle", v: 0.26, to: f * 1.015, at: i * 0.07 });
+      });
+    },
     bonusJingle() {
       if (!this.on) return;
       const notes = [587.33, 783.99, 987.77, 1174.66, 987.77, 1318.51];

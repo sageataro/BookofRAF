@@ -254,6 +254,7 @@ function playBonusVocalsOnce(modeId) {
 
   try {
     const snd = window.__game?.sound || (typeof game !== "undefined" ? game?.sound : null);
+    snd?.bonusModeSfx?.(modeId);
     snd?.bonusJingle?.();
   } catch {}
   const chosen = bonusVocalFiles[Math.floor(Math.random() * bonusVocalFiles.length)];
@@ -801,14 +802,14 @@ if(game) {
     if(playing && sound.on && !document.hidden) {
       const step=beat++%8;
       if(station===0) {
-        if([0,3,4].includes(step)) sound.tone(92,.19,{to:43,v:0.012375});
-        if(step===2||step===6) sound.noise(.12,{f:2400,v:0.0072});
-        sound.noise(.035,{f:7200,v:0.00225});
-        if(step%2===0) sound.tone([55,55,65.4,49][step/2],.27,{type:'triangle',v:0.0063});
+        if([0,3,4].includes(step)) sound.tone(92,.19,{to:43,v:0.006188});
+        if(step===2||step===6) sound.noise(.12,{f:2400,v:0.0036});
+        sound.noise(.035,{f:7200,v:0.001125});
+        if(step%2===0) sound.tone([55,55,65.4,49][step/2],.27,{type:'triangle',v:0.00315});
       } else {
-        if(step%2===0) sound.tone([48,50.4,47,57][step/2],.34,{type:'sawtooth',v:0.0027,to:44});
-        sound.tone([311,233,185,0,277,0,208,155][step]||78,.25,{type:'triangle',v:0.003375,to:65});
-        if(step===0||step===5) sound.noise(.26,{f:540,to:95,v:0.0045});
+        if(step%2===0) sound.tone([48,50.4,47,57][step/2],.34,{type:'sawtooth',v:0.00135,to:44});
+        sound.tone([311,233,185,0,277,0,208,155][step]||78,.25,{type:'triangle',v:0.001687,to:65});
+        if(step===0||step===5) sound.noise(.26,{f:540,to:95,v:0.00225});
       }
     }
     musicTimer = setTimeout(stepMusic,station?174:157);
