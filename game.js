@@ -1136,3 +1136,22 @@ window.addEventListener('pointerdown', () => {
     checkStageMode();
   }
 })();
+
+(() => {
+  if (window.__bonusLoudWinHooked) return;
+  window.__bonusLoudWinHooked = true;
+  const isBonusMode = (m) => Boolean(m && m !== "base" && m !== "speciiFM" && m !== "specii-radio");
+  const getSound = () => window.__game?.sound || (typeof game !== "undefined" ? game?.sound : null);
+
+  window.addEventListener("message", (ev) => {
+    const data = ev?.data;
+    if (!data || typeof data !== "object") return;
+    if (data.type === "spin-settle" && Number(data.totalWin) > 0) {
+      const m = document.querySelector("#stage")?.dataset?.mode || "";
+      if (isBonusMode(m)) {
+        const snd = getSound();
+        snd?.bonusWin?.(Number(data.totalWin) >= 100);
+      }
+    }
+  });
+})();

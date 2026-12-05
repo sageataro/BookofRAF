@@ -187,6 +187,26 @@ export function createSound() {
       this.tone(880, 0.045, { type: "square", v: 0.2835, to: 1320, at: 0.01 });
       this.noise(0.06, { v: 0.486, f: 2200, to: 900 });
     },
+    bonusWin(heavy = false) {
+      if (!this.on) return;
+      const boost = heavy ? 1.15 : 1.0;
+      // Impact grav + sub-drop
+      this.tone(130.81, 0.48, { type: "sawtooth", v: Math.min(0.95, 0.72 * boost), to: 49 });
+      this.tone(65.41, 0.55, { type: "triangle", v: Math.min(0.95, 0.78 * boost), to: 36.71 });
+      // Acord tensionat / metalic distinct fata de win-ul normal
+      [523.25, 622.25, 783.99, 1046.5, 1244.51].forEach((f, idx) => {
+        const at = idx * 0.055;
+        this.tone(f, 0.28, { type: "sawtooth", v: Math.min(0.95, 0.48 * boost), to: f * 1.02, at });
+        this.tone(f * 1.5, 0.22, { type: "square", v: Math.min(0.95, 0.32 * boost), to: f * 1.52, at: at + 0.02 });
+      });
+      // Burst de impact in spectrul mediu-inalt
+      this.noise(0.32, { v: Math.min(0.95, 0.55 * boost), f: 1400, to: 4600, at: 0.02 });
+      if (heavy) {
+        [1396.91, 1567.98, 2093.0].forEach((f, idx) => {
+          this.tone(f, 0.34, { type: "triangle", v: 0.62, to: f * 1.03, at: 0.26 + idx * 0.07 });
+        });
+      }
+    },
     bonusModeSfx(modeId = "") {
       if (!this.on) return;
       const id = String(modeId || "").toLowerCase();
