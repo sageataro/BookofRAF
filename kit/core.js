@@ -156,21 +156,85 @@ export function createSound() {
     startMysteryBed() {
       if (!this.on) return;
       if (this._mysteryBedTimer) return;
+      const progressions = [
+        {
+          root: 73.42,
+          toRoot: 69.3,
+          pad: 110,
+          toPad: 116.54,
+          arp: [440, 523.25, 659.25, 783.99, 659.25, 880],
+          tempo: 1080
+        },
+        {
+          root: 65.41,
+          toRoot: 73.42,
+          pad: 98.0,
+          toPad: 103.83,
+          arp: [392.0, 493.88, 587.33, 783.99, 659.25, 987.77],
+          tempo: 1140
+        },
+        {
+          root: 82.41,
+          toRoot: 77.78,
+          pad: 123.47,
+          toPad: 110.0,
+          arp: [493.88, 587.33, 739.99, 880.0, 739.99, 1046.5],
+          tempo: 1040
+        },
+        {
+          root: 55.0,
+          toRoot: 61.74,
+          pad: 82.41,
+          toPad: 92.5,
+          arp: [329.63, 440.0, 523.25, 659.25, 587.33, 880.0],
+          tempo: 1180
+        }
+      ];
+      let stepIdx = 0;
+
       const pulse = () => {
         if (!this.on || !this._mysteryBedActive) {
           this.stopMysteryBed();
           return;
         }
-        // Pad grav de mister + tensiune de mare win
-        this.tone(73.42, 1.35, { type: "sawtooth", v: 0.21, to: 69.3 });
-        this.tone(110, 1.35, { type: "triangle", v: 0.27, to: 116.54 });
-        // Shimmer / arpegiu scurt tip big-win tension
-        [440, 523.25, 659.25, 783.99, 659.25, 880].forEach((f, idx) => {
-          this.tone(f, 0.22, { type: "sine", v: 0.165, to: f * 1.008, at: idx * 0.18 });
+        const modeName = String(document.querySelector?.("#stage")?.dataset?.mode || "").toLowerCase();
+        const modeShift = modeName.includes("possession")
+          ? 0.94387
+          : modeName.includes("ufo") || modeName.includes("close")
+          ? 1.05946
+          : modeName.includes("blackout")
+          ? 0.8909
+          : 1.0;
+
+        const bar = progressions[stepIdx % progressions.length];
+        const flip = Math.floor(stepIdx / progressions.length) % 2 === 1;
+        stepIdx += 1;
+
+        const r = bar.root * modeShift;
+        const toR = bar.toRoot * modeShift;
+        const p = bar.pad * modeShift;
+        const toP = bar.toPad * modeShift;
+        const notes = flip ? [...bar.arp].reverse() : bar.arp;
+
+        this.tone(r, 1.3, { type: "sawtooth", v: 0.21, to: toR });
+        this.tone(p, 1.3, { type: "triangle", v: 0.27, to: toP });
+
+        notes.forEach((f, idx) => {
+          const pitch = f * modeShift * (idx === notes.length - 1 && stepIdx % 3 === 0 ? 1.5 : 1.0);
+          const wave = idx % 2 === 0 ? "sine" : "triangle";
+          this.tone(pitch, 0.22, { type: wave, v: 0.165, to: pitch * 1.01, at: idx * 0.17 });
         });
-        this.noise(0.55, { v: 0.12, f: 950, to: 2100, at: 0.1 });
-        this._mysteryBedTimer = setTimeout(pulse, 1100);
+
+        this.noise(0.5, {
+          v: 0.11,
+          f: 850 + (stepIdx % 4) * 280,
+          to: 1900 + (stepIdx % 3) * 550,
+          at: 0.08
+        });
+
+        this._mysteryBedTimer = setTimeout(pulse, bar.tempo);
       };
+
       this._mysteryBedActive = true;
       pulse();
     },
