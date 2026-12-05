@@ -124,13 +124,20 @@ export const createApi = function createApi({ base = new URL(document.currentScr
               ? (modeId === "hold" ? "CRYSTAL" : modeId === "blackout" ? "RAF" : "UFO")
               : pick();
             const val = sym === "CRYSTAL" || sym === "UFO" ? (step + 1) * 50 : 0;
-            return { symbol: sym, value: val, multiplier: step + 1, locked: sym === "CRYSTAL" && modeId === "hold" };
+            return { symbol: sym, value: val, multiplier: step + 1, locked: false };
           })
         );
 
-        const spinLine = [0, 1, 2, 3, 4].map((c) => [c, step % rows]);
+        // Garantam cel putin o linie de 3+ simboluri pe fiecare rotire de bonus ca sa se vada clar pasul
+        const targetRow = step % rows;
+        const featuredSym = paySymbols[(step + Math.floor(Math.random() * paySymbols.length)) % paySymbols.length];
+        for (let c = 0; c < 3; c++) {
+          bonusCells[c][targetRow].symbol = c === 1 && Math.random() < 0.35 ? "RAF" : featuredSym;
+        }
+
+        const spinLine = [0, 1, 2, 3, 4].map((c) => [c, targetRow]);
         const spinHit = scoreLine(spinLine, bonusCells);
-        const stepMult = spinHit ? spinHit.mult + 0.5 * (step + 1) : 0.5 * (step + 1);
+        const stepMult = Number(((spinHit ? spinHit.mult : 0.5) + 0.5 * (step + 1)).toFixed(2));
         bonusRunningMult += stepMult;
 
         bonusEvents.push({ type: "spin-start", modeId, bet: stake });
@@ -148,9 +155,11 @@ export const createApi = function createApi({ base = new URL(document.currentScr
           stops: Array.from({ length: cols }, () => Math.floor(Math.random() * 20)),
           board: { width: cols, height: rows, cols, rows, cells: bonusCells }
         });
-        if (spinHit) {
-          bonusEvents.push(spinHit.win);
-        }
+        bonusEvents.push(spinHit ? spinHit.win : {
+          type: "win",
+          cells: [[0, targetRow], [1, targetRow], [2, targetRow]],
+          payAmount: stepMult
+        });
         bonusEvents.push({ type: "spin-settle", modeId, totalWin: stepMult });
       }
 
